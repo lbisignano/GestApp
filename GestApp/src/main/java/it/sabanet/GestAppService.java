@@ -56,4 +56,18 @@ public class GestAppService {
         return dipendenti.stream().flatMap(d -> d.getAssegnazioni().stream()).collect(Collectors.groupingBy(Assegnazione::getProgetto, Collectors.summingInt(Assegnazione::getOre_allocate)))
                 .entrySet().stream().max(Comparator.comparingInt(entry -> entry.getValue())).map(Map.Entry::getKey).orElse(null);
     }
+
+    public void stampaReport(){
+        List<Assegnazione> strass = dipendenti.stream().flatMap(d -> d.getAssegnazioni().stream()).collect(Collectors.toList());
+        progetti.stream().filter(p ->  p.getStato().equals(StatoProgetto.IN_CORSO)).forEach(progetto ->
+        {
+            System.out.println("Nome progetto: "+progetto.getNome()+ ", data inizio: "+progetto.getData_inizio());
+            List<Assegnazione> assegnazioniProgetto = strass.stream().filter(assegnazione -> assegnazione.getProgetto().equals(progetto)).collect(Collectors.toList());
+            for(Assegnazione a : assegnazioniProgetto){
+                Dipendente dip = a.getDipendente();
+                System.out.println("Nome: "+dip.getNome()+", Cognome: "+dip.getCognome()+", Reparto: "+dip.getReparto()+", Ruolo: "+dip.getRuolo()+", Ore assegnate: "+a.getOre_allocate());
+            }
+            System.out.println();
+        });
+    }
 }
