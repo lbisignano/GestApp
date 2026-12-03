@@ -12,4 +12,20 @@ public abstract class Persona {
         this.cognome = cognome;
         this.email = email;
     }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getCognome() {
+        return cognome;
+    }
 }
