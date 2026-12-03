@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public class Progetto {
-    private final String id; //obbligatorio sicuro
+    private final String id;
     private String nome;
     private String descrizione; //opzionale
     private LocalDate data_inizio;
@@ -16,6 +16,26 @@ public class Progetto {
         this.nome = builder.nome;
         this.data_inizio = builder.data_inizio;
         this.stato = builder.stato;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public void setDescrizione(String descrizione) {
+        this.descrizione = descrizione;
+    }
+
+    public void setData_inizio(LocalDate data_inizio) {
+        this.data_inizio = data_inizio;
+    }
+
+    public void setData_fine(LocalDate data_fine) {
+        this.data_fine = data_fine;
+    }
+
+    public void setStato(StatoProgetto stato) {
+        this.stato = stato;
     }
 
     public String getId() {

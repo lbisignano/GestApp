@@ -15,6 +15,14 @@ public class Dipendente extends Persona implements Assegnabile{
         this.reparto = reparto;
     }
 
+    public void setRuolo(String ruolo) {
+        this.ruolo = ruolo;
+    }
+
+    public void setReparto(String reparto) {
+        this.reparto = reparto;
+    }
+
     public String getRuolo() {
         return ruolo;
     }
@@ -23,7 +31,7 @@ public class Dipendente extends Persona implements Assegnabile{
         return reparto;
     }
 
-    public void setAssegnazioni(Assegnazione assegnazione) {
+    public void addAssegnazioni(Assegnazione assegnazione) {
         this.assegnazioni.add(assegnazione);
     }
 

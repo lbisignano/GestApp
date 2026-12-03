@@ -24,7 +24,7 @@ public class GestAppService {
     public void assegna(Dipendente d, Progetto p, int ore, String ruolo){
         if(p!=null && d!=null){
             Assegnazione a = new Assegnazione(d, p, ore, ruolo);
-            d.setAssegnazioni(a);
+            d.addAssegnazioni(a);
         }
     }
 
@@ -37,7 +37,7 @@ public class GestAppService {
     }
 
     public List<Dipendente> getDipendentiPerReparto(String reparto){
-        return dipendenti.stream().filter(dip -> dip.getReparto() == reparto).collect(Collectors.toList());
+        return dipendenti.stream().filter(dip -> Objects.equals(dip.getReparto(), reparto)).collect(Collectors.toList());
     }
 
     public List<Progetto> getProgettiInCorso(){

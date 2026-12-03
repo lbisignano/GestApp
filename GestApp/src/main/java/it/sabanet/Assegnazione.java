@@ -29,6 +29,14 @@ public class Assegnazione {
         return progetto;
     }
 
+    public void setOre_allocate(Integer ore_allocate) {
+        this.ore_allocate = ore_allocate;
+    }
+
+    public void setRuolo_nel_progetto(String ruolo_nel_progetto) {
+        this.ruolo_nel_progetto = ruolo_nel_progetto;
+    }
+
     public Integer getOre_allocate() {
         return ore_allocate;
     }
