@@ -1,7 +1,6 @@
 package it.sabanet;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class GestAppService {
@@ -46,11 +45,15 @@ public class GestAppService {
     }
 
     public List<Dipendente> getDipendentiSenzaProgetti(){
-        List<Dipendente> inattivi = new ArrayList<>();
-        return java.util.Collections.emptyList();
+        return dipendenti.stream().filter(d -> d.getAssegnazioni().isEmpty()).collect(Collectors.toList());
     }
 
     public Integer getTotaleOrePer(Dipendente d){
         return d.getAssegnazioni().stream().mapToInt(p->p.getOre_allocate()).sum();
+    }
+
+    public Progetto getProgettoConPiuOre(){
+        return dipendenti.stream().flatMap(d -> d.getAssegnazioni().stream()).collect(Collectors.groupingBy(Assegnazione::getProgetto, Collectors.summingInt(Assegnazione::getOre_allocate)))
+                .entrySet().stream().max(Comparator.comparingInt(entry -> entry.getValue())).map(Map.Entry::getKey).orElse(null);
     }
 }
