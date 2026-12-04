@@ -14,15 +14,28 @@ public abstract class Persona {
     }
 
     public void setNome(String nome) {
-        this.nome = nome;
+        if(nome!=null){
+            this.nome = nome;
+        } else{
+            System.out.println("Non hai inserito il nome.");
+        }
+
     }
 
     public void setCognome(String cognome) {
-        this.cognome = cognome;
+        if(cognome!=null){
+            this.cognome = cognome;
+        } else{
+            System.out.println("Non hai inserito il cognome");
+        }
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        if(email!=null){
+            this.email = email;
+        } else{
+            System.out.println("Non hai inserito l'email");
+        }
     }
 
     public String getId() {

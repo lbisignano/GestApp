@@ -1,6 +1,8 @@
 package it.sabanet;
 
 import java.time.LocalDate;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 public class Progetto {
@@ -19,7 +21,11 @@ public class Progetto {
     }
 
     public void setNome(String nome) {
-        this.nome = nome;
+        if(nome != null){
+            this.nome = nome;
+        } else{
+            System.out.println("Il nome del progetto non può essere nullo.");
+        }
     }
 
     public void setDescrizione(String descrizione) {
@@ -27,7 +33,11 @@ public class Progetto {
     }
 
     public void setData_inizio(LocalDate data_inizio) {
-        this.data_inizio = data_inizio;
+        if(data_inizio != null){
+            this.data_inizio = data_inizio;
+        } else{
+            System.out.println("La data di inizio non può essere nulla");
+        }
     }
 
     public void setData_fine(LocalDate data_fine) {
@@ -35,31 +45,35 @@ public class Progetto {
     }
 
     public void setStato(StatoProgetto stato) {
-        this.stato = stato;
+        if(stato != null){
+            this.stato = stato;
+        } else{
+            System.out.println("Lo stato non può essere nullo.");
+        }
     }
 
     public String getId() {
-        return id;
+        return this.id;
     }
 
     public String getNome() {
-        return nome;
+        return this.nome;
     }
 
-    public String getDescrizione() {
-        return descrizione;
+    public Optional<String> getDescrizione() {
+        return Optional.ofNullable(this.descrizione);
     }
 
     public LocalDate getData_inizio() {
-        return data_inizio;
+        return this.data_inizio;
     }
 
-    public LocalDate getData_fine() {
-        return data_fine;
+    public Optional<LocalDate> getData_fine() {
+        return Optional.ofNullable(this.data_fine);
     }
 
     public StatoProgetto getStato() {
-        return stato;
+        return this.stato;
     }
 
     public static class Builder{
