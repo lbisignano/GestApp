@@ -1,18 +1,24 @@
-#GestApp
+# GestApp
 
 GestApp è un sistema di gestione di dipendenti e progetti aziendali, che sarà sviluppato usando Java con il framework Spring Boot per il backend e SQL per la persistenza dei dati.
 
-##Autore
+## Autore
 
 Il progetto è sviluppato da Leonardo A. Bisignano durante la sua formazione di tirocinio presso Sabanet.
 
-##Istruzioni per avviare
+## Istruzioni per avviare
 
-Per avere una copia del repository è possibile inserire in seguente comando presso la console di Git:
+Per avere una copia del progetto è possibile inserire in seguente comando presso la console di Git:
+```bash
 git clone https://github.com/lbisignano/GestApp.git
+```
 
-##Struttura
+## Struttura
 
 La repository è strutturata in due branch principali:
-1. main  che conserva la cronologia dei rilasci 
-2. develop che funge come ramo per integrare nuove funzionalità tramite merge con sottobranch feature
+
+1. `main`  che conserva la cronologia dei rilasci 
+2. `develop` che funge come ramo per integrare nuove funzionalità tramite merge con sottobranch feature
+    - `feature/readme`: il branch iniziale che contiene il solo file README.md
+    - `feature/StepR1`: il branch di sviluppo del primo Step del progetto comprendente le classi Persona, Dipendente, Progetto, Assegnazione, GestAppService l'interfaccia Assegnabile e l'enumerazione degli stati del progetto.
+    - `feature/StepR2`: il branch che prevede l'aggiunta di nuovi file che rappresentano le eccezioni per dipendente e progetto non trovati e per assegnazioni non valide. Inoltre, modifica ampiamente la codifica delle classi usando le annotazioni di Lombok e il logging nelle funzionalità.
