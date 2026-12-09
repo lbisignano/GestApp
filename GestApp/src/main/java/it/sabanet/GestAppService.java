@@ -13,34 +13,34 @@ public class GestAppService {
     public GestAppService(){}
 
     public void aggiungiDipendente(Dipendente d){
-        if(d != null) {
+        if(d == null) {
+            throw new IllegalArgumentException("Il dipendente non può essere nullo.");
+        } else if(dipendenti.contains(d)){
+            log.warn("Il dipendente è stato già inserito.");
+        } else{
             this.dipendenti.add(d);
             log.info("Aggiunto dipendente con id {}",d.getId());
-        } else{
-            log.warn("Dipendente non inserito perchè nullo.");
-            return;
         }
     }
 
     public void aggiungiProgetto(Progetto p){
-        if(p!= null){
+        if(p == null) {
+            throw new IllegalArgumentException("Il progetto non può essere nullo.");
+        } else if(progetti.contains(p)){
+            log.warn("Il progetto è stato già inserito.");
+        } else{
             this.progetti.add(p);
             log.info("Aggiunto progetto con id {}",p.getId());
-        } else{
-            log.warn("Progetto non inserito perché nullo.");
-            return;
         }
     }
 
     public void assegna(Dipendente d, Progetto p, Integer ore, String ruolo) throws AssegnazioneNonValidaException {
         if(d==null){
-            log.warn("Assegnazione interrotta perchè il dipendente è nullo.");
-            return;
+            throw new IllegalArgumentException("Il dipendente non può essere nullo.");
         }
 
         if(p==null){
-            log.warn("Assegnazione interrotta perchè il progetto è nullo.");
-            return;
+            throw new IllegalArgumentException("Il progetto non può essere nullo.");
         }
 
         if(!dipendenti.contains(d)){
@@ -56,11 +56,10 @@ public class GestAppService {
         }
 
         if(d.getAssegnazioni().stream().noneMatch(a -> a.getProgetto().equals(p))){
-            if(ore == 0 || ore == null){
+            if(ore == null){
                 log.warn("Non è stato inserito un numero di ore assegnate al dipendente.");
-            }
-
-            if(ore < 0){
+                ore = 0;
+            } else if(ore < 0){
                 log.warn("Il numero di ore inserito è minore di 0.");
                 ore = 0;
             }
@@ -78,6 +77,7 @@ public class GestAppService {
         }
     }
 
+
     public List<Dipendente> getDipendenti(){
         return dipendenti;
     }
@@ -90,7 +90,9 @@ public class GestAppService {
         if(reparto == null || reparto.isEmpty()){
             throw new IllegalArgumentException("Il reparto non può essere vuoto.");
         }
-        return dipendenti.stream().filter(dip -> Objects.equals(dip.getReparto(), reparto)).collect(Collectors.toList());
+        List<Dipendente> dipendenteList = dipendenti.stream().filter(dip -> Objects.equals(dip.getReparto(), reparto)).collect(Collectors.toList());
+        log.info("La ricerca di dipendenti del reparto {} ha prodotto {} risultati",reparto, dipendenteList.size());
+        return dipendenteList;
     }
 
     public List<Progetto> getProgettiInCorso(){
@@ -109,7 +111,9 @@ public class GestAppService {
         if(d == null){
             throw new IllegalArgumentException("Il dipendente non può essere nullo.");
         }
-        if(!dipendenti.contains(d)){throw new DipendenteNotFoundException("Dipendente non presente");}
+        if(!dipendenti.contains(d)){
+            throw new DipendenteNotFoundException("Dipendente non presente");
+        }
         return d.getAssegnazioni().stream().mapToInt(a->a.getOre_allocate()).sum();
     }
 
