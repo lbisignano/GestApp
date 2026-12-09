@@ -114,12 +114,19 @@ public class GestAppService {
         if(!dipendenti.contains(d)){
             throw new DipendenteNotFoundException("Dipendente non presente");
         }
+        log.info("Ricerca del numero di ore totale assegnate al dipendente è andata a buon fine");
         return d.getAssegnazioni().stream().mapToInt(a->a.getOre_allocate()).sum();
     }
 
     public Progetto getProgettoConPiuOre(){
-        return dipendenti.stream().flatMap(d -> d.getAssegnazioni().stream()).collect(Collectors.groupingBy(Assegnazione::getProgetto, Collectors.summingInt(Assegnazione::getOre_allocate)))
+        Progetto pro = dipendenti.stream().flatMap(d -> d.getAssegnazioni().stream()).collect(Collectors.groupingBy(Assegnazione::getProgetto, Collectors.summingInt(Assegnazione::getOre_allocate)))
                 .entrySet().stream().max(Comparator.comparingInt(entry -> entry.getValue())).map(Map.Entry::getKey).orElse(null);
+        if(pro == null){
+            log.info("Ricerca del progetto con più ore non ha prodotto risultati");
+        } else{
+            log.info("Ricerca del progetto con più ore ha prodotto un risultato");
+        }
+        return pro;
     }
 
     public void stampaReport(){
@@ -140,13 +147,17 @@ public class GestAppService {
         if(id==null || id.isEmpty()){
             throw new IllegalArgumentException("L'id deve essere valorizzato");
         }
-        return dipendenti.stream().filter(d -> d.getId().equals(id)).findFirst().orElseThrow(()->new DipendenteNotFoundException("Dipendente non trovato."));
+        Dipendente dip = dipendenti.stream().filter(d -> d.getId().equals(id)).findFirst().orElseThrow(()->new DipendenteNotFoundException("Dipendente non trovato."));
+        log.info("La ricerca del dipendente sulla base del suo id è andata a buon fine");
+        return dip;
     }
 
     public Progetto getProgettobyId(String id){
         if(id==null || id.isEmpty()){
             throw new IllegalArgumentException("L'id deve essere valorizzato");
         }
-        return progetti.stream().filter(p->p.getId().equals(id)).findFirst().orElseThrow(()->new ProgettoNotFoundException("Progetto non trovato."));
+        Progetto pro = progetti.stream().filter(p->p.getId().equals(id)).findFirst().orElseThrow(()->new ProgettoNotFoundException("Progetto non trovato."));
+        log.info("La ricerca del progetto sulla base del suo id è andata a buon fine");
+        return pro;
     }
 }
