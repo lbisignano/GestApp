@@ -13,7 +13,7 @@ public class Assegnazione {
     @EqualsAndHashCode.Include private final String id = UUID.randomUUID().toString();
     private final Dipendente dipendente;
     private final Progetto progetto;
-    @Setter private Integer ore_allocate;
-    @Setter private String ruolo_nel_progetto;
+    @Setter private Integer oreAllocate;
+    @Setter private String ruoloNelProgetto;
 
 }
