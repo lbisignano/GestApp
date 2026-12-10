@@ -18,21 +18,59 @@ public class GestAppServiceTest {
     @BeforeEach
     void setDipendentiProgetti(){
         service = new GestAppService();
-        dip = new Dipendente("Leonardo", "Bisignano", "l.bisignano@sabanet.it", "tirocinante", "sviluppo");
-        dip1 = new Dipendente("Antonio", "Bisignano", "l.bisignano@sabanet.it", "tirocinante", "testing");
-        dip2 = new Dipendente("Paolo", "Rossi", "p.rossi@gmail.com", "consulente", "consulenza");
-        dip3 = new Dipendente("Pippo", "Pluto", "pippo@sabanet.it", "Team leader sviluppo", "sviluppo");
 
-        pro = Progetto.builder("GestApp", LocalDate.of(2026, 11, 30), IN_CORSO).build();
-        pro1 = Progetto.builder("Saba", LocalDate.of(2026, 6, 22), ANNULLATO).data_fine(LocalDate.of(2026, 9, 2)).build();
-        pro2 = Progetto.builder("Net", LocalDate.of(2026, 10, 14), IN_ATTESA).build();
-        pro3 = Progetto.builder("Recon", LocalDate.of(2026, 2, 17), IN_CORSO).descrizione("Ricognizione OSINT Eni").build();
-        pro4 = Progetto.builder("MyChat", LocalDate.of(2026, 11, 30), IN_CORSO).build();
+        dip = Dipendente.builder()
+                .nome("Leonardo")
+                .cognome("Bisignano")
+                .email("l.bisignano@sabanet.it")
+                .ruolo("stagista")
+                .build();
+
+        dip1 = Dipendente.builder()
+                .nome("Pippo")
+                .cognome("Pluto")
+                .email("p.pluto@sabanet.it")
+                .ruolo("programmatore")
+                .build();
+
+        dip2 = Dipendente.builder()
+                .nome("Leonardo")
+                .cognome("Rossi")
+                .build();
+
+        dip3 = Dipendente.builder()
+                .email("antonio2003@gmail.com")
+                .ruolo("consulente")
+                .reparto("consulenza")
+                .build();
+
+        pro = Progetto.builder().
+                nome("GestApp").
+                dataInizio(LocalDate.of(2016,11,29)).
+                stato(IN_CORSO).build();
+        pro1 = Progetto.builder().
+                nome("Saba").
+                dataInizio(LocalDate.of(2020,2,13)).
+                stato(ANNULLATO).build();
+        pro2 = Progetto.builder().
+                nome("Net").
+                dataInizio(LocalDate.of(2019,4,5)).
+                stato(IN_ATTESA).build();
+        pro3 = Progetto.builder().
+                nome("Recon").
+                dataInizio(LocalDate.of(2023,5,1)).
+                stato(IN_CORSO).build();
+        pro4 = Progetto.builder().
+                descrizione("Software ERP per vigilanza").
+                nome("EasyPlan").
+                dataInizio(LocalDate.of(1999,3,15)).
+                stato(IN_CORSO).build();
     }
 
     @Test
     @DisplayName("Aggiunta dipendente - favorevole")
     void aggiungiDipendenteTest(){
+
         service.aggiungiDipendente(dip);
         assertTrue(service.getDipendenti().contains(dip));
     }
@@ -296,8 +334,8 @@ public class GestAppServiceTest {
         service.aggiungiDipendente(dip2);
         service.aggiungiDipendente(dip3);
 
-        List<Dipendente> listDip = service.getDipendentiPerReparto("sviluppo");
-        assertEquals(2, listDip.size());
+        List<Dipendente> listDip = service.getDipendentiPerReparto("consulenza");
+        assertEquals(1, listDip.size());
     }
 
 
