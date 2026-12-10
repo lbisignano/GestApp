@@ -10,19 +10,19 @@ public class GestAppService {
     public GestAppService(){}
 
     public void aggiungiDipendente(Dipendente d){
-        if(d != null) {
+        if(d != null || !dipendenti.contains(d)) {
             this.dipendenti.add(d);
         }
     }
 
     public void aggiungiProgetto(Progetto p){
-        if(p!= null){
+        if(p!= null || !progetti.contains(p)){
             this.progetti.add(p);
         }
     }
 
-    public void assegna(Dipendente d, Progetto p, int ore, String ruolo){
-        if(p!=null && d!=null){
+    public void assegna(Dipendente d, Progetto p, Integer ore, String ruolo){
+        if(p!=null || d!=null || dipendenti.stream().flatMap(dip -> dip.getAssegnazioni().stream()).noneMatch(a -> a.getDipendente().equals(d) && a.getProgetto().equals(p))){
             Assegnazione a = new Assegnazione(d, p, ore, ruolo);
             d.addAssegnazioni(a);
         }
@@ -37,37 +37,63 @@ public class GestAppService {
     }
 
     public List<Dipendente> getDipendentiPerReparto(String reparto){
-        return dipendenti.stream().filter(dip -> Objects.equals(dip.getReparto(), reparto)).collect(Collectors.toList());
+        if(reparto != null || !reparto.isEmpty()){
+            return new ArrayList<>();
+        }
+        return dipendenti.stream().
+                filter(dip -> reparto.equals(dip.getReparto()))
+                .collect(Collectors.toList());
     }
 
     public List<Progetto> getProgettiInCorso(){
-        return progetti.stream().filter(pro -> pro.getStato() == StatoProgetto.IN_CORSO).collect(Collectors.toList());
+        return progetti.stream().
+                filter(pro -> pro.getStato() == StatoProgetto.IN_CORSO).
+                collect(Collectors.toList());
     }
 
     public List<Dipendente> getDipendentiSenzaProgetti(){
-        return dipendenti.stream().filter(d -> d.getAssegnazioni().isEmpty()).collect(Collectors.toList());
+        return dipendenti.stream().
+                filter(d -> d.getAssegnazioni().isEmpty()).
+                collect(Collectors.toList());
     }
 
     public Integer getTotaleOrePer(Dipendente d){
-        return d.getAssegnazioni().stream().mapToInt(p->p.getOre_allocate()).sum();
+        if(d != null){
+            return d.getAssegnazioni().stream()
+                    .map(a -> a.getOreAllocate())
+                    .filter(ore -> ore != null && ore >= 0)
+                    .mapToInt(ore -> ore)
+                    .sum();
+        }
+        return 0;
     }
 
-    public Progetto getProgettoConPiuOre(){
-        return dipendenti.stream().flatMap(d -> d.getAssegnazioni().stream()).collect(Collectors.groupingBy(Assegnazione::getProgetto, Collectors.summingInt(Assegnazione::getOre_allocate)))
-                .entrySet().stream().max(Comparator.comparingInt(entry -> entry.getValue())).map(Map.Entry::getKey).orElse(null);
+    public Progetto getProgettoConPiuOre() {
+        return dipendenti.stream()
+                .flatMap(d -> d.getAssegnazioni().stream())
+                .collect(Collectors.groupingBy(
+                        Assegnazione::getProgetto,
+                        Collectors.summingInt(a -> a.getOreAllocate() != null ? a.getOreAllocate() : 0)
+                ))
+                .entrySet().stream()
+                .max(Comparator.comparingInt(entry -> entry.getValue()))
+                .map(map -> map.getKey())
+                .orElse(null);
     }
+
 
     public void stampaReport(){
-        List<Assegnazione> strass = dipendenti.stream().flatMap(d -> d.getAssegnazioni().stream()).collect(Collectors.toList());
-        progetti.stream().filter(p ->  p.getStato().equals(StatoProgetto.IN_CORSO)).forEach(progetto ->
-        {
-            System.out.println("Nome progetto: "+progetto.getNome()+ ", data inizio: "+progetto.getData_inizio());
-            List<Assegnazione> assegnazioniProgetto = strass.stream().filter(assegnazione -> assegnazione.getProgetto().equals(progetto)).collect(Collectors.toList());
-            for(Assegnazione a : assegnazioniProgetto){
-                Dipendente dip = a.getDipendente();
-                System.out.println("Nome: "+dip.getNome()+", Cognome: "+dip.getCognome()+", Reparto: "+dip.getReparto()+", Ruolo: "+dip.getRuolo()+", Ore assegnate: "+a.getOre_allocate());
-            }
-            System.out.println();
-        });
+       dipendenti.stream()
+               .flatMap(d -> d.getAssegnazioni().stream())
+               .filter(a -> a.getProgetto().getStato().equals(StatoProgetto.IN_CORSO))
+               .collect(Collectors.groupingBy(a -> a.getProgetto()))
+               .forEach((progetto, assegnazioni) ->{
+                           System.out.println("Nome progetto: "+progetto.getNome()+ ", data inizio: "+progetto.getDataInizio());
+
+                           assegnazioni.forEach( a ->
+                                   System.out.println("Nome: "+a.getDipendente().getNome()+", Cognome: "+a.getDipendente().getCognome()+", Reparto: "+a.getDipendente().getReparto()+", Ruolo: "+a.getDipendente().getRuolo()+", Ore assegnate: "+a.getOreAllocate())
+                           );
+
+               });
     }
 }

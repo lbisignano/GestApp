@@ -16,21 +16,11 @@ public class Dipendente extends Persona implements Assegnabile{
     }
 
     public void setRuolo(String ruolo) {
-        if(ruolo!=null){
-            this.ruolo = ruolo;
-        } else{
-            System.out.println("Non hai inserito il ruolo");
-        }
-
+        this.ruolo = ruolo;
     }
 
     public void setReparto(String reparto) {
-        if(reparto!=null){
-            this.reparto = reparto;
-        } else{
-            System.out.println("Non hai inserito il reparto");
-        }
-
+        this.reparto = reparto;
     }
 
     public String getRuolo() {

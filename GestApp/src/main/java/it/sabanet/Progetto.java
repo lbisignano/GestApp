@@ -6,50 +6,39 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class Progetto {
-    private final String id;
+    private final String id = UUID.randomUUID().toString();
     private String nome;
     private String descrizione; //opzionale
-    private LocalDate data_inizio;
-    private LocalDate data_fine;    //opzionale
+    private LocalDate dataInizio;
+    private LocalDate dataFine;    //opzionale
     private StatoProgetto stato;
 
     private Progetto(Builder builder){
-        this.id = builder.id;
         this.nome = builder.nome;
-        this.data_inizio = builder.data_inizio;
+        this.descrizione = builder.descrizione;
+        this.dataInizio = builder.dataInizio;
+        this.dataFine = builder.dataFine;
         this.stato = builder.stato;
     }
 
     public void setNome(String nome) {
-        if(nome != null){
-            this.nome = nome;
-        } else{
-            System.out.println("Il nome del progetto non può essere nullo.");
-        }
+        this.nome = nome;
     }
 
     public void setDescrizione(String descrizione) {
         this.descrizione = descrizione;
     }
 
-    public void setData_inizio(LocalDate data_inizio) {
-        if(data_inizio != null){
-            this.data_inizio = data_inizio;
-        } else{
-            System.out.println("La data di inizio non può essere nulla");
-        }
+    public void setDataInizio(LocalDate data) {
+            this.dataInizio = data;
     }
 
-    public void setData_fine(LocalDate data_fine) {
-        this.data_fine = data_fine;
+    public void setDataFine(LocalDate data) {
+        this.dataFine = data;
     }
 
     public void setStato(StatoProgetto stato) {
-        if(stato != null){
-            this.stato = stato;
-        } else{
-            System.out.println("Lo stato non può essere nullo.");
-        }
+        this.stato = stato;
     }
 
     public String getId() {
@@ -64,12 +53,12 @@ public class Progetto {
         return Optional.ofNullable(this.descrizione);
     }
 
-    public LocalDate getData_inizio() {
-        return this.data_inizio;
+    public LocalDate getDataInizio() {
+        return this.dataInizio;
     }
 
-    public Optional<LocalDate> getData_fine() {
-        return Optional.ofNullable(this.data_fine);
+    public Optional<LocalDate> getDataFine() {
+        return Optional.ofNullable(this.dataFine);
     }
 
     public StatoProgetto getStato() {
@@ -77,20 +66,25 @@ public class Progetto {
     }
 
     public static class Builder{
-        private final String id;
         private String nome;
-        private LocalDate data_inizio;
+        private LocalDate dataInizio;
         private StatoProgetto stato;
-
         private String descrizione;
-        private LocalDate data_fine;
+        private LocalDate dataFine;
 
-
-        public Builder(String nome, LocalDate data_inizio, StatoProgetto stato){
-            this.id = UUID.randomUUID().toString();;
+        public Builder nome(String nome){
             this.nome = nome;
-            this.data_inizio = data_inizio;
+            return this;
+        }
+
+        public Builder dataInizio(LocalDate data){
+            this.dataInizio = data;
+            return this;
+        }
+
+        public Builder stato(StatoProgetto stato){
             this.stato = stato;
+            return this;
         }
 
         public Builder descrizione(String descrizione){
@@ -98,15 +92,13 @@ public class Progetto {
             return this;
         }
 
-        public Builder data_fine(LocalDate data_fine){
-            this.data_fine = data_fine;
+        public Builder dataFine(LocalDate data){
+            this.dataFine = data;
             return this;
         }
 
         public Progetto build(){
             return new Progetto(this);
         }
-
     }
-
 }

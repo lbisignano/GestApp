@@ -6,15 +6,15 @@ public class Assegnazione {
     private String id;
     private Dipendente dipendente;
     private Progetto progetto;
-    private Integer ore_allocate;
-    private String ruolo_nel_progetto;
+    private Integer oreAllocate;
+    private String ruoloNelProgetto;
 
     public Assegnazione(Dipendente dip, Progetto pro, Integer ore, String ruolo){
         this.id = UUID.randomUUID().toString();
         this.dipendente = dip;
         this.progetto = pro;
-        this.ore_allocate = ore;
-        this.ruolo_nel_progetto = ruolo;
+        this.oreAllocate = ore;
+        this.ruoloNelProgetto = ruolo;
     }
 
     public String getId() {
@@ -29,19 +29,19 @@ public class Assegnazione {
         return progetto;
     }
 
-    public void setOre_allocate(Integer ore_allocate) {
-        this.ore_allocate = ore_allocate;
+    public void setOreAllocate(Integer ore) {
+        this.oreAllocate = ore;
     }
 
-    public void setRuolo_nel_progetto(String ruolo_nel_progetto) {
-        this.ruolo_nel_progetto = ruolo_nel_progetto;
+    public void setRuoloNelProgetto(String ruolo) {
+        this.ruoloNelProgetto = ruolo;
     }
 
-    public Integer getOre_allocate() {
-        return ore_allocate;
+    public Integer getOreAllocate() {
+        return oreAllocate;
     }
 
-    public String getRuolo_nel_progetto() {
-        return ruolo_nel_progetto;
+    public String getRuoloNelProgetto() {
+        return ruoloNelProgetto;
     }
 }

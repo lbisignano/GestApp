@@ -1,10 +1,10 @@
 package it.sabanet;
 
 public abstract class Persona {
-    protected String id;
-    protected String nome;
-    protected String cognome;
-    protected String email;
+    private String id;
+    private String nome;
+    private String cognome;
+    private String email;
 
     public Persona(String id, String nome, String cognome, String email){
         this.id = id;
@@ -14,28 +14,15 @@ public abstract class Persona {
     }
 
     public void setNome(String nome) {
-        if(nome!=null){
-            this.nome = nome;
-        } else{
-            System.out.println("Non hai inserito il nome.");
-        }
-
+        this.nome = nome;
     }
 
     public void setCognome(String cognome) {
-        if(cognome!=null){
-            this.cognome = cognome;
-        } else{
-            System.out.println("Non hai inserito il cognome");
-        }
+        this.cognome = cognome;
     }
 
     public void setEmail(String email) {
-        if(email!=null){
-            this.email = email;
-        } else{
-            System.out.println("Non hai inserito l'email");
-        }
+        this.email = email;
     }
 
     public String getId() {
