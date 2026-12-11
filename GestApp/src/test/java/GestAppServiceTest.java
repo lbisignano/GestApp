@@ -73,7 +73,7 @@ public class GestAppServiceTest {
     void assegnaReplicaTest(){
         when(dipMock.getId()).thenReturn(UUID.randomUUID().toString());
         when(proMock.getId()).thenReturn(UUID.randomUUID().toString());
-        listaAssegnazione(dipMock);
+        setAssegnazioni(dipMock);
 
         gest.aggiungiProgetto(proMock);
         gest.aggiungiDipendente(dipMock);
@@ -86,8 +86,7 @@ public class GestAppServiceTest {
         verify(dipMock, times(1)).addAssegnazioni(any());
     }
 
-
-    @Test
+  @Test
     @DisplayName("Lista con dei dipendenti all'interno - favorevole")
     void getDipendentiTest(){
         gest.aggiungiDipendente(dipMock);
@@ -124,8 +123,10 @@ public class GestAppServiceTest {
         gest.aggiungiDipendente(dipMock1);
         gest.aggiungiDipendente(dipMock2);
 
-        assertThrows(IllegalArgumentException.class, ()-> gest.getDipendentiPerReparto(null));
-        assertThrows(IllegalArgumentException.class, ()-> gest.getDipendentiPerReparto(""));
+        assertAll(
+                ()->assertThrows(IllegalArgumentException.class, ()-> gest.getDipendentiPerReparto(null)),
+                ()->assertThrows(IllegalArgumentException.class, ()-> gest.getDipendentiPerReparto(""))
+        );
     }
 
     @Test
@@ -144,6 +145,12 @@ public class GestAppServiceTest {
     @Test
     @DisplayName("Lista vuota  dei progetti in corso - sfavorevole")
     void getProgettiInCorsoVuotoTest(){
+        when(proMock.getStato()).thenReturn(IN_ATTESA);
+        when(proMock1.getStato()).thenReturn(COMPLETATO);
+        when(proMock2.getStato()).thenReturn(ANNULLATO);
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiProgetto(proMock1);
+        gest.aggiungiProgetto(proMock2);
         assertTrue(gest.getProgettiInCorso().isEmpty());
     }
 
@@ -154,7 +161,7 @@ public class GestAppServiceTest {
         gest.aggiungiDipendente(dipMock1);
         gest.aggiungiDipendente(dipMock2);
 
-        listaAssegnazione(dipMock);
+        setAssegnazioni(dipMock);
 
         gest.aggiungiProgetto(proMock);
         gest.aggiungiProgetto(proMock1);
@@ -177,9 +184,9 @@ public class GestAppServiceTest {
         gest.aggiungiDipendente(dipMock1);
         gest.aggiungiDipendente(dipMock2);
 
-        listaAssegnazione(dipMock);
-        listaAssegnazione(dipMock1);
-        listaAssegnazione(dipMock2);
+        setAssegnazioni(dipMock);
+        setAssegnazioni(dipMock1);
+        setAssegnazioni(dipMock2);
 
         gest.aggiungiProgetto(proMock);
         gest.aggiungiProgetto(proMock1);
@@ -201,7 +208,7 @@ public class GestAppServiceTest {
     @Test
     @DisplayName("Somma correttamente le ore dei progetti assegnati al dipendente - favorevole")
     void getTotaleOrePerTest(){
-        listaAssegnazione(dipMock);;
+        setAssegnazioni(dipMock);;
 
         gest.aggiungiDipendente(dipMock);
         gest.aggiungiProgetto(proMock);
@@ -221,7 +228,7 @@ public class GestAppServiceTest {
     @Test
     @DisplayName("La somma delle ore dei progetti assegnati al dipendente non viene fatta perché il dipendente passato non è trovato - sfavorevole")
     void getTotaleOrePerDipendenteNonTrovatoTest(){
-        listaAssegnazione(dipMock);
+        setAssegnazioni(dipMock);
 
         gest.aggiungiDipendente(dipMock);
         gest.aggiungiProgetto(proMock);
@@ -237,8 +244,8 @@ public class GestAppServiceTest {
     @Test
     @DisplayName("Progetto con più ore - favorevole")
     void getProgettoConPiuOreTest(){
-        listaAssegnazione(dipMock);
-        listaAssegnazione(dipMock1);
+        setAssegnazioni(dipMock);
+        setAssegnazioni(dipMock1);
 
         gest.aggiungiDipendente(dipMock);
         gest.aggiungiDipendente(dipMock1);
@@ -260,7 +267,7 @@ public class GestAppServiceTest {
 
     @Test
     @DisplayName("Non restituisce nessun progetto perché non ne è stato aggiunto alcuno - sfavorevole")
-    void getProgettoConPiuOreNullo(){
+    void getNessunProgettoConPiuOreTest(){
         gest.aggiungiDipendente(dipMock);
         gest.aggiungiDipendente(dipMock1);
 
@@ -371,7 +378,7 @@ public class GestAppServiceTest {
     }
 
 
-    private List<Assegnazione> listaAssegnazione(Dipendente dipMock){
+    private List<Assegnazione> setAssegnazioni(Dipendente dipMock){
         List<Assegnazione> assegnMock = new ArrayList<>();
         when(dipMock.getAssegnazioni()).thenReturn(assegnMock);
         doAnswer(invocation -> {

@@ -6,6 +6,13 @@ GestApp è un sistema di gestione di dipendenti e progetti aziendali, che sarà 
 
 Il progetto è sviluppato da Leonardo A. Bisignano durante la sua formazione di tirocinio presso Sabanet.
 
+## Prerequisiti
+
+Prima di iniziare, assicurati di avere installato sul computer:
+
+* [Git](https://git-scm.com) - è consigliata fino alla 2.51.0 poiché le vs più recenti non hanno GitFlow
+* Java 8
+
 ## Istruzioni per avviare
 
 Per avere una copia del progetto è possibile inserire in seguente comando presso la console di Git:

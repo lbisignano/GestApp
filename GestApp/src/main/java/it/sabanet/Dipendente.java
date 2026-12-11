@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true)
 @Setter
 @Getter
 @SuperBuilder
