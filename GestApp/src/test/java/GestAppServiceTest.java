@@ -2,6 +2,9 @@ import it.sabanet.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -9,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import static it.sabanet.StatoProgetto.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -61,6 +65,7 @@ public class GestAppServiceTest {
         assertDoesNotThrow(() -> {
            gest.assegna(dipMock,proMock, 5, "tester");
         });
+        verify(dipMock, times(1)).addAssegnazioni(any());
     }
 
     @Test
@@ -77,6 +82,8 @@ public class GestAppServiceTest {
             gest.assegna(dipMock,proMock, 5, "tester");
         });
         assertThrows(AssegnazioneNonValidaException.class, ()->gest.assegna(dipMock,proMock, 1, "sviluppatore"));
+
+        verify(dipMock, times(1)).addAssegnazioni(any());
     }
 
 
@@ -160,7 +167,7 @@ public class GestAppServiceTest {
         });
 
         assertEquals(2, gest.getDipendentiSenzaProgetti().size());
-
+        verify(dipMock, times(2)).addAssegnazioni(any());
     }
 
     @Test
@@ -182,9 +189,13 @@ public class GestAppServiceTest {
             gest.assegna(dipMock, proMock, 3, "consulenza");
             gest.assegna(dipMock1, proMock1, 6, "sviluppo");
             gest.assegna(dipMock2, proMock1, 15, "sviluppo");
+            gest.assegna(dipMock, proMock2, 8, "bugfix");
         });
 
         assertEquals(0, gest.getDipendentiSenzaProgetti().size());
+        verify(dipMock, times(2)).addAssegnazioni(any());
+        verify(dipMock1, times(1)).addAssegnazioni(any());
+        verify(dipMock2, times(1)).addAssegnazioni(any());
     }
 
     @Test
@@ -204,12 +215,13 @@ public class GestAppServiceTest {
         });
 
         assertEquals(13, gest.getTotaleOrePer(dipMock));
+        verify(dipMock, times(3)).addAssegnazioni(any());
     }
 
     @Test
     @DisplayName("La somma delle ore dei progetti assegnati al dipendente non viene fatta perché il dipendente passato non è trovato - sfavorevole")
     void getTotaleOrePerDipendenteNonTrovatoTest(){
-        listaAssegnazione(dipMock);;
+        listaAssegnazione(dipMock);
 
         gest.aggiungiDipendente(dipMock);
         gest.aggiungiProgetto(proMock);
@@ -219,6 +231,7 @@ public class GestAppServiceTest {
         });
 
         assertThrows(DipendenteNotFoundException.class, ()->gest.getTotaleOrePer(dipMock1));
+        verify(dipMock, times(1)).addAssegnazioni(any());
     }
 
     @Test
@@ -241,6 +254,8 @@ public class GestAppServiceTest {
         });
 
         assertEquals(proMock1, gest.getProgettoConPiuOre());
+        verify(dipMock, times(2)).addAssegnazioni(any());
+        verify(dipMock1, times(2)).addAssegnazioni(any());
     }
 
     @Test
@@ -306,11 +321,12 @@ public class GestAppServiceTest {
         gest.aggiungiProgetto(proMock);
 
         assertThrows(AssegnazioneNonValidaException.class, ()->gest.assegna(dipMock,proMock, 1, "sviluppatore"));
+        verify(dipMock, times(0)).addAssegnazioni(any());
     }
 
     @Test
     @DisplayName("Dipendenti per reparto sviluppo")
-    void getDipendentiPerReparto(){
+    void getDipendentiPerRepartoTest(){
         when(dipMock.getReparto()).thenReturn("sviluppo");
         when(dipMock1.getReparto()).thenReturn("consulenza");
         when(dipMock2.getReparto()).thenReturn("sviluppo");
@@ -321,7 +337,37 @@ public class GestAppServiceTest {
         gest.aggiungiDipendente(dipMock3);
 
         List<Dipendente> listDip = gest.getDipendentiPerReparto("consulenza");
+        assertTrue(listDip.contains(dipMock1));
         assertEquals(1, listDip.size());
+    }
+
+    @ParameterizedTest
+    @MethodSource
+    @DisplayName("Test parametrizzato per getDipendentiPerRepart con più input")
+    void getDipendentiPerRepartoParametrizzatoTest(String reparto, Integer risultati, Class<? extends Exception> eccezione){
+        if(eccezione == null){
+            when(dipMock.getReparto()).thenReturn("sviluppo");
+            when(dipMock1.getReparto()).thenReturn("consulenza");
+            when(dipMock2.getReparto()).thenReturn("sviluppo");
+
+            gest.aggiungiDipendente(dipMock);
+            gest.aggiungiDipendente(dipMock1);
+            gest.aggiungiDipendente(dipMock2);
+            List<Dipendente> listDip = gest.getDipendentiPerReparto(reparto);
+            assertEquals(risultati, listDip.size());
+        } else{
+            assertThrows(IllegalArgumentException.class, ()->gest.getDipendentiPerReparto(reparto));
+        }
+    }
+
+    private static Stream<Arguments> getDipendentiPerRepartoParametrizzatoTest(){
+        return Stream.of(
+                Arguments.of(null, null, IllegalArgumentException.class),
+                Arguments.of("", null, IllegalArgumentException.class),
+                Arguments.of("sviluppo", 2, null),
+                Arguments.of("consulenza", 1, null),
+                Arguments.of("testing", 0, null)
+        );
     }
 
 
