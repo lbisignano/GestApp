@@ -1,343 +1,339 @@
 import it.sabanet.*;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static it.sabanet.StatoProgetto.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 public class GestAppServiceTest {
 
-    private GestAppService service;
-    private Dipendente dip, dip1, dip2, dip3;
-    private Progetto pro, pro1, pro2, pro3, pro4;
+    @Mock
+    private Dipendente dipMock, dipMock1, dipMock2, dipMock3;
 
-    @BeforeEach
-    void setDipendentiProgetti(){
-        service = new GestAppService();
+    @Mock
+    private Progetto proMock, proMock1, proMock2;
 
-        dip = Dipendente.builder()
-                .nome("Leonardo")
-                .cognome("Bisignano")
-                .email("l.bisignano@sabanet.it")
-                .ruolo("stagista")
-                .build();
-
-        dip1 = Dipendente.builder()
-                .nome("Pippo")
-                .cognome("Pluto")
-                .email("p.pluto@sabanet.it")
-                .ruolo("programmatore")
-                .build();
-
-        dip2 = Dipendente.builder()
-                .nome("Leonardo")
-                .cognome("Rossi")
-                .build();
-
-        dip3 = Dipendente.builder()
-                .email("antonio2003@gmail.com")
-                .ruolo("consulente")
-                .reparto("consulenza")
-                .build();
-
-        pro = Progetto.builder().
-                nome("GestApp").
-                dataInizio(LocalDate.of(2016,11,29)).
-                stato(IN_CORSO).build();
-        pro1 = Progetto.builder().
-                nome("Saba").
-                dataInizio(LocalDate.of(2020,2,13)).
-                stato(ANNULLATO).build();
-        pro2 = Progetto.builder().
-                nome("Net").
-                dataInizio(LocalDate.of(2019,4,5)).
-                stato(IN_ATTESA).build();
-        pro3 = Progetto.builder().
-                nome("Recon").
-                dataInizio(LocalDate.of(2023,5,1)).
-                stato(IN_CORSO).build();
-        pro4 = Progetto.builder().
-                descrizione("Software ERP per vigilanza").
-                nome("EasyPlan").
-                dataInizio(LocalDate.of(1999,3,15)).
-                stato(IN_CORSO).build();
-    }
+    @InjectMocks
+    private GestAppService gest;
 
     @Test
     @DisplayName("Aggiunta dipendente - favorevole")
     void aggiungiDipendenteTest(){
-
-        service.aggiungiDipendente(dip);
-        assertTrue(service.getDipendenti().contains(dip));
+        gest.aggiungiDipendente(dipMock);
+        assertEquals(1, gest.getDipendenti().size());
     }
-
 
     @Test
     @DisplayName("Aggiunta dipendente - sfavorevole per dipendente nullo")
     void aggiungiDipendenteFallitoTest(){
-        Dipendente dip = null;
-        assertThrows(IllegalArgumentException.class, ()->service.aggiungiDipendente(dip));
+        assertThrows(IllegalArgumentException.class, ()->gest.aggiungiDipendente(null));
     }
 
     @Test
     @DisplayName("Aggiunta progetto - favorevole")
     void aggiungiProgettoTest(){
-        service.aggiungiProgetto(pro);
-        assertTrue(service.getProgetti().contains(pro));
+        gest.aggiungiProgetto(proMock);
+        assertTrue(gest.getProgetti().contains(proMock));
     }
-
 
     @Test
     @DisplayName("Aggiunta progetto - sfavorevole per progetto nullo")
     void aggiungiProgettoFallitoTest(){
-        Progetto pro = null;
-        assertThrows(IllegalArgumentException.class, ()->service.aggiungiProgetto(pro));
+        assertThrows(IllegalArgumentException.class, ()->gest.aggiungiProgetto(null));
     }
 
     @Test
     @DisplayName("Assegnazione - favorevole")
     void assegnaTest(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiProgetto(pro);
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiProgetto(proMock);
+
         assertDoesNotThrow(() -> {
-           service.assegna(dip,pro, 5, "tester");
+           gest.assegna(dipMock,proMock, 5, "tester");
         });
     }
 
     @Test
     @DisplayName("Assegnazione - sfavorevole perché replica")
     void assegnaReplicaTest(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiProgetto(pro);
-        assertDoesNotThrow(() -> {
-            service.assegna(dip,pro, 5, "tester");
-        });
+        when(dipMock.getId()).thenReturn(UUID.randomUUID().toString());
+        when(proMock.getId()).thenReturn(UUID.randomUUID().toString());
+        listaAssegnazione(dipMock);
 
-        assertThrows(AssegnazioneNonValidaException.class, ()->service.assegna(dip,pro, 1, "sviluppatore"));
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiDipendente(dipMock);
+
+        assertDoesNotThrow(() -> {
+            gest.assegna(dipMock,proMock, 5, "tester");
+        });
+        assertThrows(AssegnazioneNonValidaException.class, ()->gest.assegna(dipMock,proMock, 1, "sviluppatore"));
     }
 
 
     @Test
     @DisplayName("Lista con dei dipendenti all'interno - favorevole")
     void getDipendentiTest(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiDipendente(dip1);
-        assertEquals(2, service.getDipendenti().size());
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiDipendente(dipMock1);
+        assertEquals(2, gest.getDipendenti().size());
     }
 
     @Test
     @DisplayName("Lista di dipendenti vuota - sfavorevole")
     void getDipendentiVuotoTest(){
-        assertTrue(service.getDipendenti().isEmpty());
+        assertTrue(gest.getDipendenti().isEmpty());
     }
 
     @Test
     @DisplayName("Lista con dei progetti all'interno - favorevole")
     void getProgettiTest(){
-        service.aggiungiProgetto(pro);
-        service.aggiungiProgetto(pro1);
-        service.aggiungiProgetto(pro2);
-        assertEquals(3,service.getProgetti().size());
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiProgetto(proMock1);
+        gest.aggiungiProgetto(proMock2);
+
+        assertEquals(3,gest.getProgetti().size());
     }
 
     @Test
     @DisplayName("Lista di progetti vuota - sfavorevole")
     void getProgettiVuotoTest(){
-        assertTrue(service.getProgetti().isEmpty());
+        assertTrue(gest.getProgetti().isEmpty());
     }
 
     @Test
     @DisplayName("Lista dei dipendenti nel caso si inserisca un reparto nullo o vuoto - Sfavorevole")
     void getDipendentiPerRepartoNulloVuoto(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiDipendente(dip1);
-        service.aggiungiDipendente(dip2);
-        service.aggiungiDipendente(dip3);
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiDipendente(dipMock1);
+        gest.aggiungiDipendente(dipMock2);
 
-        assertThrows(IllegalArgumentException.class, ()-> service.getDipendentiPerReparto(null));
-        assertThrows(IllegalArgumentException.class, ()-> service.getDipendentiPerReparto(""));
+        assertThrows(IllegalArgumentException.class, ()-> gest.getDipendentiPerReparto(null));
+        assertThrows(IllegalArgumentException.class, ()-> gest.getDipendentiPerReparto(""));
     }
 
     @Test
     @DisplayName("Lista dei progetti in corso - favorevole")
     void getProgettiInCorsoTest(){
-        service.aggiungiProgetto(pro);
-        service.aggiungiProgetto(pro1);
-        service.aggiungiProgetto(pro2);
-        service.aggiungiProgetto(pro3);
+        when(proMock.getStato()).thenReturn(IN_CORSO);
+        when(proMock1.getStato()).thenReturn(COMPLETATO);
+        when(proMock2.getStato()).thenReturn(IN_CORSO);
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiProgetto(proMock1);
+        gest.aggiungiProgetto(proMock2);
 
-        assertEquals(2,service.getProgettiInCorso().size());
+        assertEquals(2,gest.getProgettiInCorso().size());
     }
 
     @Test
     @DisplayName("Lista vuota  dei progetti in corso - sfavorevole")
     void getProgettiInCorsoVuotoTest(){
-        assertTrue(service.getProgettiInCorso().isEmpty());
+        assertTrue(gest.getProgettiInCorso().isEmpty());
     }
 
     @Test
     @DisplayName("Lista con dipendenti senza progetti assegnati - favorevole")
     void getDipendentiSenzaProgettiTest(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiDipendente(dip1);
-        service.aggiungiDipendente(dip2);
-        service.aggiungiDipendente(dip3);
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiDipendente(dipMock1);
+        gest.aggiungiDipendente(dipMock2);
 
-        service.aggiungiProgetto(pro);
+        listaAssegnazione(dipMock);
 
-        assertDoesNotThrow(() -> {
-            service.assegna(dip,pro, 19, "tester");
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiProgetto(proMock1);
+        gest.aggiungiProgetto(proMock2);
+
+
+        assertDoesNotThrow(()->{
+            gest.assegna(dipMock, proMock, 3, "consulenza");
+            gest.assegna(dipMock, proMock1, 6, "sviluppo");
         });
 
-        assertEquals(3, service.getDipendentiSenzaProgetti().size());
+        assertEquals(2, gest.getDipendentiSenzaProgetti().size());
+
     }
 
     @Test
     @DisplayName("Tutti i dipendenti hanno almeno un progetto assegnato - sfavorevole")
     void getDipendentiSenzaProgettiVuotoTest(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiDipendente(dip1);
-        service.aggiungiDipendente(dip2);
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiDipendente(dipMock1);
+        gest.aggiungiDipendente(dipMock2);
 
-        service.aggiungiProgetto(pro);
+        listaAssegnazione(dipMock);
+        listaAssegnazione(dipMock1);
+        listaAssegnazione(dipMock2);
 
-        assertDoesNotThrow(() -> {
-            service.assegna(dip,pro, 19, "tester");
-            service.assegna(dip1,pro, 3, "sviluppatore");
-            service.assegna(dip2,pro, 8, "consulente");
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiProgetto(proMock1);
+        gest.aggiungiProgetto(proMock2);
+
+        assertDoesNotThrow(()->{
+            gest.assegna(dipMock, proMock, 3, "consulenza");
+            gest.assegna(dipMock1, proMock1, 6, "sviluppo");
+            gest.assegna(dipMock2, proMock1, 15, "sviluppo");
         });
 
-        assertEquals(0, service.getDipendentiSenzaProgetti().size());
+        assertEquals(0, gest.getDipendentiSenzaProgetti().size());
     }
 
     @Test
     @DisplayName("Somma correttamente le ore dei progetti assegnati al dipendente - favorevole")
     void getTotaleOrePerTest(){
-        service.aggiungiDipendente(dip);
+        listaAssegnazione(dipMock);;
 
-        service.aggiungiProgetto(pro);
-        service.aggiungiProgetto(pro4);
-        service.aggiungiProgetto(pro3);
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiProgetto(proMock1);
+        gest.aggiungiProgetto(proMock2);
 
         assertDoesNotThrow(() -> {
-            service.assegna(dip,pro4, 3, "tester");
-            service.assegna(dip,pro, 1, "consulente");
-            service.assegna(dip,pro3, 9, "sviluppatore");
+            gest.assegna(dipMock,proMock, 3, "tester");
+            gest.assegna(dipMock,proMock1, 1, "consulente");
+            gest.assegna(dipMock,proMock2, 9, "sviluppatore");
         });
 
-        assertEquals(13, service.getTotaleOrePer(dip));
+        assertEquals(13, gest.getTotaleOrePer(dipMock));
     }
 
     @Test
     @DisplayName("La somma delle ore dei progetti assegnati al dipendente non viene fatta perché il dipendente passato non è trovato - sfavorevole")
     void getTotaleOrePerDipendenteNonTrovatoTest(){
-        service.aggiungiDipendente(dip);
+        listaAssegnazione(dipMock);;
 
-        service.aggiungiProgetto(pro);
-        service.aggiungiProgetto(pro4);
-        service.aggiungiProgetto(pro3);
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiProgetto(proMock);
 
         assertDoesNotThrow(() -> {
-            service.assegna(dip,pro4, 3, "tester");
-            service.assegna(dip,pro, 1, "consulente");
-            service.assegna(dip,pro3, 9, "sviluppatore");
+            gest.assegna(dipMock,proMock, 3, "tester");
         });
 
-        assertThrows(DipendenteNotFoundException.class, ()->service.getTotaleOrePer(dip3));
+        assertThrows(DipendenteNotFoundException.class, ()->gest.getTotaleOrePer(dipMock1));
     }
 
     @Test
     @DisplayName("Progetto con più ore - favorevole")
     void getProgettoConPiuOreTest(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiDipendente(dip2);
-        service.aggiungiDipendente(dip3);
+        listaAssegnazione(dipMock);
+        listaAssegnazione(dipMock1);
 
-        service.aggiungiProgetto(pro);
-        service.aggiungiProgetto(pro4);
-        service.aggiungiProgetto(pro3);
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiDipendente(dipMock1);
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiProgetto(proMock1);
+        gest.aggiungiProgetto(proMock2);
 
         assertDoesNotThrow(() -> {
-            service.assegna(dip,pro4, 3, "tester");
-            service.assegna(dip,pro, 1, "consulente");
-            service.assegna(dip,pro3, 9, "sviluppatore");
-            service.assegna(dip2, pro, 4, "tester");
-            service.assegna(dip3,pro,8, "sviluppatore");
+            gest.assegna(dipMock,proMock, 3, "tester");
+            gest.assegna(dipMock,proMock1, 1, "consulente");
+            gest.assegna(dipMock1,proMock2, 9, "sviluppatore");
+            gest.assegna(dipMock1,proMock1, 10, "tester");
         });
 
-        assertEquals(pro, service.getProgettoConPiuOre());
+        assertEquals(proMock1, gest.getProgettoConPiuOre());
     }
 
     @Test
     @DisplayName("Non restituisce nessun progetto perché non ne è stato aggiunto alcuno - sfavorevole")
     void getProgettoConPiuOreNullo(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiDipendente(dip2);
-        service.aggiungiDipendente(dip3);
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiDipendente(dipMock1);
 
-        assertEquals(null, service.getProgettoConPiuOre());
+        assertEquals(null, gest.getProgettoConPiuOre());
     }
 
     @Test
     @DisplayName("Ricerca del dipendente sulla base di un id corretto")
     void getDipendenteByIdTest(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiDipendente(dip2);
+        when(dipMock.getId()).thenReturn("aad7886d-d7f9-4064-81fe-c689abd584c7");
+        when(dipMock1.getId()).thenReturn("475ac335-2a22-45ed-bc7c-897473983dfc");
 
-        assertEquals(dip2, service.getDipendenteById(dip2.getId()));
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiDipendente(dipMock1);
+
+        assertEquals(dipMock1, gest.getDipendenteById("475ac335-2a22-45ed-bc7c-897473983dfc"));
     }
 
     @Test
     @DisplayName("Ricerca del dipendente sulla base di un id non esistente")
     void getDipendenteByIdErratoTest(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiDipendente(dip2);
+        when(dipMock.getId()).thenReturn("aad7886d-d7f9-4064-81fe-c689abd584c7");
+        when(dipMock1.getId()).thenReturn("475ac335-2a22-45ed-bc7c-897473983dfc");
 
-        assertThrows(DipendenteNotFoundException.class, ()-> service.getDipendenteById("id-non-esistente"));
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiDipendente(dipMock1);
+
+        assertThrows(DipendenteNotFoundException.class, ()-> gest.getDipendenteById("f29c8b41-6e3a-4d19-9c52-8a71b04e3d28"));
     }
 
     @Test
     @DisplayName("Ricerca del progetto sulla base di un id corretto")
     void getProgettoByIdTest(){
-        service.aggiungiProgetto(pro4);
-        service.aggiungiProgetto(pro3);
+        when(proMock.getId()).thenReturn("f29c8b41-6e3a-4d19-9c52-8a71b04e3d28");
+        when(proMock1.getId()).thenReturn("c51f83e7-904b-4a2c-8d6e-71b3f9a04e52");
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiProgetto(proMock1);
 
-        assertEquals(pro4, service.getProgettobyId(pro4.getId()));
+        assertEquals(proMock, gest.getProgettobyId("f29c8b41-6e3a-4d19-9c52-8a71b04e3d28"));
     }
 
     @Test
     @DisplayName("Ricerca del progetto sulla base di un id non esistente")
     void getProgettoByIdErratoTest(){
-        service.aggiungiProgetto(pro4);
-        service.aggiungiProgetto(pro3);
-        assertThrows(ProgettoNotFoundException.class, ()-> service.getProgettobyId("id-non-esistente"));
+        when(proMock.getId()).thenReturn("f29c8b41-6e3a-4d19-9c52-8a71b04e3d28");
+        when(proMock1.getId()).thenReturn("c51f83e7-904b-4a2c-8d6e-71b3f9a04e52");
+        gest.aggiungiProgetto(proMock);
+        gest.aggiungiProgetto(proMock1);
+
+        assertThrows(ProgettoNotFoundException.class, ()-> gest.getProgettobyId("19a7d4c0-5e28-4b6f-9301-84c6e2f5b7d9"));
     }
 
     @Test
     @DisplayName("Assegnazione fallita perché il progetto è ANNULLATO")
-    void assegnaAnnullatoTest(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiProgetto(pro1);
+    void assegnaProgettoAnnullatoTest(){
+        when(proMock.getStato()).thenReturn(ANNULLATO);
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiProgetto(proMock);
 
-        assertThrows(AssegnazioneNonValidaException.class, ()->service.assegna(dip,pro1, 1, "sviluppatore"));
+        assertThrows(AssegnazioneNonValidaException.class, ()->gest.assegna(dipMock,proMock, 1, "sviluppatore"));
     }
 
     @Test
     @DisplayName("Dipendenti per reparto sviluppo")
     void getDipendentiPerReparto(){
-        service.aggiungiDipendente(dip);
-        service.aggiungiDipendente(dip1);
-        service.aggiungiDipendente(dip2);
-        service.aggiungiDipendente(dip3);
+        when(dipMock.getReparto()).thenReturn("sviluppo");
+        when(dipMock1.getReparto()).thenReturn("consulenza");
+        when(dipMock2.getReparto()).thenReturn("sviluppo");
 
-        List<Dipendente> listDip = service.getDipendentiPerReparto("consulenza");
+        gest.aggiungiDipendente(dipMock);
+        gest.aggiungiDipendente(dipMock1);
+        gest.aggiungiDipendente(dipMock2);
+        gest.aggiungiDipendente(dipMock3);
+
+        List<Dipendente> listDip = gest.getDipendentiPerReparto("consulenza");
         assertEquals(1, listDip.size());
     }
 
 
+    private List<Assegnazione> listaAssegnazione(Dipendente dipMock){
+        List<Assegnazione> assegnMock = new ArrayList<>();
+        when(dipMock.getAssegnazioni()).thenReturn(assegnMock);
+        doAnswer(invocation -> {
+            assegnMock.add(invocation.getArgument(0));
+            return null;
+        }).when(dipMock).addAssegnazioni(any(Assegnazione.class));
+
+        return assegnMock;
+    }
 }
 
