@@ -8,6 +8,7 @@ import java.util.UUID;
 @Entity
 @Table(name="assegnazioni")
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -18,6 +19,7 @@ public class Assegnazione {
     @Id
     @Builder.Default
     @EqualsAndHashCode.Include
+    @Setter(AccessLevel.NONE)
     private String id = UUID.randomUUID().toString();
 
     /*
@@ -35,9 +37,9 @@ public class Assegnazione {
     private Progetto progetto;
 
     @Column(name ="ore_allocate")
-    @Setter private Integer oreAllocate;
+    private Integer oreAllocate;
 
     @Column(name ="ruolo_nel_progetto")
-    @Setter private String ruoloNelProgetto;
+    private String ruoloNelProgetto;
 
 }

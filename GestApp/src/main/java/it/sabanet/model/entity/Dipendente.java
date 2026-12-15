@@ -5,6 +5,7 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import javax.persistence.Entity;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,7 @@ public class Dipendente extends Persona implements Assegnabile {
     @Builder.Default
     @Setter(AccessLevel.NONE)
     @ToString.Exclude
+    @OneToMany(mappedBy = "dipendente")
     private List<Assegnazione> assegnazioni = new ArrayList<>();
 
 

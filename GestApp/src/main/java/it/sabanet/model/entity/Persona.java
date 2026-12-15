@@ -5,6 +5,8 @@ import lombok.experimental.SuperBuilder;
 
 import javax.persistence.Entity;
 import javax.persistence.Id;
+import javax.persistence.Inheritance;
+import javax.persistence.InheritanceType;
 import java.util.UUID;
 
 @Entity
@@ -15,6 +17,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @SuperBuilder
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Persona {
     @Id
     @EqualsAndHashCode.Include
