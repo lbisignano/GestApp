@@ -1,4 +1,4 @@
-package it.sabanet;
+package it.sabanet.exception;
 
 /*
 L'eccezione è checked perché si verifica quando il dipendente selezionato dall'utente è stato già assegnato

@@ -1,4 +1,4 @@
-package it.sabanet;
+package it.sabanet.model;
 
 public enum StatoProgetto {
     IN_ATTESA,

@@ -1,4 +1,6 @@
-package it.sabanet;
+package it.sabanet.model;
+
+import it.sabanet.model.entity.Assegnazione;
 
 import java.util.List;
 

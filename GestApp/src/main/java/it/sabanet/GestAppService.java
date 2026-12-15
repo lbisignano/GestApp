@@ -1,5 +1,12 @@
 package it.sabanet;
 
+import it.sabanet.exception.AssegnazioneNonValidaException;
+import it.sabanet.exception.ProgettoNotFoundException;
+import it.sabanet.exception.DipendenteNotFoundException;
+import it.sabanet.model.StatoProgetto;
+import it.sabanet.model.entity.Assegnazione;
+import it.sabanet.model.entity.Dipendente;
+import it.sabanet.model.entity.Progetto;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
@@ -68,7 +75,12 @@ public class GestAppService {
                 log.warn("Non è stato inserito il ruolo del dipendente nel progetto.");
             }
 
-            Assegnazione a = new Assegnazione(d,p,ore,ruolo);
+            Assegnazione a = Assegnazione.builder()
+                    .dipendente(d)
+                    .progetto(p)
+                    .oreAllocate(ore)
+                    .ruoloNelProgetto(ruolo)
+                    .build();
             d.addAssegnazioni(a);
             log.info("Assegnato il progetto {} al dipendente {}", p.getId(), d.getId());
         } else{
