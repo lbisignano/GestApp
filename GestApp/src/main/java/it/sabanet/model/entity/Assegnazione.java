@@ -1,6 +1,7 @@
 package it.sabanet.model.entity;
 
 import lombok.*;
+import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
 import java.util.UUID;
@@ -17,10 +18,12 @@ import java.util.UUID;
 
 public class Assegnazione {
     @Id
-    @Builder.Default
+    @GeneratedValue(generator = "uuid2")
+    @GenericGenerator(name = "uuid2", strategy = "uuid2")
+    @Column(length = 36, updatable = false, nullable = false)
     @EqualsAndHashCode.Include
     @Setter(AccessLevel.NONE)
-    private String id = UUID.randomUUID().toString();
+    private String id;
 
     /*
     Il tipo di fetch è stato scelto lazy perchè se fosse eager nel momento in cui creo un Dipendente crea anche le

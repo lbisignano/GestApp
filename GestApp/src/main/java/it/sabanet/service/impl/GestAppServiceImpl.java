@@ -1,5 +1,9 @@
 package it.sabanet.service.impl;
 
+import it.sabanet.dto.request.DipendenteRequest;
+import it.sabanet.dto.request.ProgettoRequest;
+import it.sabanet.dto.response.DipendenteResponse;
+import it.sabanet.dto.response.ProgettoResponse;
 import it.sabanet.model.StatoProgetto;
 import it.sabanet.model.entity.Assegnazione;
 import it.sabanet.model.entity.Dipendente;
@@ -30,26 +34,21 @@ public class GestAppServiceImpl implements GestAppService {
         this.assegnazioneRepository = repoAss;
     }
 
-    public void aggiungiDipendente(Dipendente d){
-        if(d == null) {
-            throw new IllegalArgumentException("Il dipendente non può essere nullo.");
-        } else if(dipendenteRepository.existsById(d.getId())){
-            log.warn("Il dipendente è stato già inserito.");
-        } else{
-            dipendenteRepository.save(d);
-            log.info("Aggiunto dipendente con id {}",d.getId());
-        }
-    }
+    public DipendenteResponse aggiungiDipendente(DipendenteRequest request){
+        Dipendente d = toDipendenteEntity(request);
 
-    public void aggiungiProgetto(Progetto p){
-        if(p == null) {
-            throw new IllegalArgumentException("Il progetto non può essere nullo.");
-        } else if(progettoRepository.existsById(p.getId())){
-            log.warn("Il progetto è stato già inserito.");
-        } else{
-            progettoRepository.save(p);
-            log.info("Aggiunto progetto con id {}",p.getId());
+        Dipendente dipSalvato = dipendenteRepository.save(d);
+        log.info("Aggiunto dipendente con id {}",dipSalvato.getId());
+        return toDipendenteResponse(dipSalvato);
         }
+
+
+    public ProgettoResponse aggiungiProgetto(ProgettoRequest request){
+        Progetto p = toProgettoEntity(request);
+
+        Progetto proSalvato = progettoRepository.save(p);
+        log.info("Aggiunto progetto con id {}",p.getId());
+        return toProgettoResponse(proSalvato);
     }
 
     public void assegna(Dipendente d, Progetto p, Integer ore, String ruolo) throws AssegnazioneNonValidaException {
@@ -185,4 +184,50 @@ public class GestAppServiceImpl implements GestAppService {
         log.info("La ricerca ha individuato il progetto con id {}",pro.getId());
         return pro;
     }
+
+    public Dipendente toDipendenteEntity(DipendenteRequest request) {
+        Dipendente d = Dipendente.builder()
+                .nome(request.getNome())
+                .cognome(request.getCognome())
+                .email(request.getEmail())
+                .reparto(request.getReparto())
+                .ruolo(request.getRuolo())
+                .build();
+
+        return d;
+    }
+
+    public DipendenteResponse toDipendenteResponse(Dipendente d) {
+        return DipendenteResponse.builder()
+                .id(d.getId())
+                .nome(d.getNome())
+                .cognome(d.getCognome())
+                .email(d.getEmail())
+                .reparto(d.getReparto())
+                .ruolo(d.getRuolo())
+                .build();
+    }
+
+    public Progetto toProgettoEntity(ProgettoRequest request) {
+        Progetto p = Progetto.builder()
+                .nome(request.getNome())
+                .descrizione(request.getDescrizione())
+                .stato(request.getStato())
+                .dataInizio(request.getDataInizio())
+                .dataFine(request.getDataFine())
+                .build();
+        return p;
+    }
+
+    public ProgettoResponse toProgettoResponse(Progetto p) {
+        return ProgettoResponse.builder()
+                .id(p.getId())
+                .nome(p.getNome())
+                .descrizione(p.getDescrizione())
+                .stato(p.getStato())
+                .dataInizio(p.getDataInizio())
+                .dataFine(p.getDataFine())
+                .build();
+    }
+
 }
