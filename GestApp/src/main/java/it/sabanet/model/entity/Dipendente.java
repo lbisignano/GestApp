@@ -4,9 +4,7 @@ import it.sabanet.model.Assegnabile;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
-import javax.persistence.Entity;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,14 +20,13 @@ public class Dipendente extends Persona implements Assegnabile {
     private String ruolo;
     private String reparto;
 
+    @OneToMany(mappedBy = "dipendente", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    @Setter(AccessLevel.NONE)
     @ToString.Exclude
-    @OneToMany(mappedBy = "dipendente")
+    @Setter(AccessLevel.NONE)
     private List<Assegnazione> assegnazioni = new ArrayList<>();
 
-
-    public void addAssegnazioni(Assegnazione assegnazione) {
+    public void addAssegnazione(Assegnazione assegnazione) {
         this.assegnazioni.add(assegnazione);
     }
 

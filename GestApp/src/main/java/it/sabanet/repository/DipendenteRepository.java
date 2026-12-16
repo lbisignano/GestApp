@@ -14,7 +14,10 @@ public interface DipendenteRepository extends JpaRepository<Dipendente, String> 
     @Query(value = "SELECT d FROM Dipendente d WHERE NOT EXISTS (SELECT 1 FROM Assegnazione a WHERE a.dipendente=d)")
     List<Dipendente> findDipendentiSenzaAssegnazioni();
 
-    @Query(value="SELECT * FROM progetti p WHERE p.id =:id", nativeQuery = true)
-    Progetto findProgettoId(@Param("id") String id);
+    @Query(value = "SELECT d.* FROM dipendenti d " +
+            "INNER JOIN assegnazioni a ON d.id = a.dipendente_id " +
+            "WHERE a.progetto_id = :progettoId",
+            nativeQuery = true)
+    List<Dipendente> findByProgettoId(@Param("progettoId") String id);
 
 }

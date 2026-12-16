@@ -1,0 +1,40 @@
+package it.sabanet.repository;
+
+import it.sabanet.model.StatoProgetto;
+import it.sabanet.model.entity.Assegnazione;
+import it.sabanet.model.entity.Dipendente;
+import it.sabanet.model.entity.Progetto;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface AssegnazioneRepository extends JpaRepository<Assegnazione, String> {
+    //query aggiunta per ottenere il numero di ore totale del dipendente
+    @Query(value = "SELECT SUM(a.oreAllocate) FROM Assegnazione a WHERE a.dipendente=:d")
+    Integer totaleOrePerDipendente(@Param("d") Dipendente d);
+
+
+    @Query(value = "SELECT p.* " +
+            "FROM progetti p " +
+            "JOIN assegnazioni a ON p.id = a.progetto_id " +
+            "GROUP BY p.id " +
+            "HAVING SUM(a.ore_allocate) = (" +
+            "    SELECT MAX(totale_ore) " +
+            "    FROM (" +
+            "        SELECT SUM(ore_allocate) AS totale_ore " +
+            "        FROM assegnazioni " +
+            "        GROUP BY progetto_id" +
+            "    ) subquery_ore)", nativeQuery = true)
+    Progetto progettoConPiuOre();
+
+
+    @Query("SELECT a FROM Assegnazione a " +
+            "JOIN FETCH a.progetto p " +
+            "JOIN FETCH a.dipendente d " +
+            "WHERE p.stato = it.sabanet.model.StatoProgetto.IN_CORSO")
+    List<Assegnazione> progettiInCorsoAssegnati();
+
+
+}
