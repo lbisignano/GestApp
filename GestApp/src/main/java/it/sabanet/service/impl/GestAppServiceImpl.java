@@ -18,6 +18,7 @@ import it.sabanet.exception.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -109,6 +110,11 @@ public class GestAppServiceImpl implements GestAppService {
     }
 
     //metodi service su assegnazione
+    @Transactional
+    /*
+    Il metodo assegna fa 4 chiamate al db e il risultato di alcune di queste come un id dipendente non esistente oppure
+    provare ad assegnare lo stesso progetto al dipendente dovrebbe provocare un interruzione con un exception.
+     */
     public AssegnazioneResponse assegna(AssegnazioneRequest request) throws AssegnazioneNonValidaException {
         if (request == null) {
             throw new IllegalArgumentException("La richiesta di assegnazione non può essere nulla.");
@@ -157,7 +163,10 @@ public class GestAppServiceImpl implements GestAppService {
     }
 
 
-
+    @Transactional
+    /*
+    Il metodo fa 2 chiamate al db. Se l'id inserito non viene trovato allora hibernate non prosegue.
+     */
     public Integer getTotaleOrePer(String dipendenteId){
         if(dipendenteId == null || dipendenteId.isEmpty()){
             throw new IllegalArgumentException("L'id non è corretto.");

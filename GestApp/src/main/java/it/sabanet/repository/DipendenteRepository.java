@@ -1,7 +1,6 @@
 package it.sabanet.repository;
 
 import it.sabanet.model.entity.Dipendente;
-import it.sabanet.model.entity.Progetto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

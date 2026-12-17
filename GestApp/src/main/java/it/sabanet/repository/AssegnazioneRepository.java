@@ -1,6 +1,5 @@
 package it.sabanet.repository;
 
-import it.sabanet.model.StatoProgetto;
 import it.sabanet.model.entity.Assegnazione;
 import it.sabanet.model.entity.Dipendente;
 import it.sabanet.model.entity.Progetto;
