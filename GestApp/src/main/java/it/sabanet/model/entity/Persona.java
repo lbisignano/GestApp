@@ -7,7 +7,7 @@ import org.hibernate.annotations.GenericGenerator;
 import javax.persistence.*;
 import java.util.UUID;
 
-@Entity
+@MappedSuperclass
 @AllArgsConstructor
 @NoArgsConstructor
 @ToString
@@ -15,7 +15,6 @@ import java.util.UUID;
 @Getter
 @Setter
 @SuperBuilder
-@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Persona {
     @Id
     @GeneratedValue(generator = "uuid2")

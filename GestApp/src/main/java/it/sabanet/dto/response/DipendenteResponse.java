@@ -1,13 +1,10 @@
 package it.sabanet.dto.response;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 
 @Getter
-@Setter
+@AllArgsConstructor
 @Builder
 public class DipendenteResponse {
     private String id;

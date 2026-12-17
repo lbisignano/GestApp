@@ -1,7 +1,9 @@
 package it.sabanet.service;
 
+import it.sabanet.dto.request.AssegnazioneRequest;
 import it.sabanet.dto.request.DipendenteRequest;
 import it.sabanet.dto.request.ProgettoRequest;
+import it.sabanet.dto.response.AssegnazioneResponse;
 import it.sabanet.dto.response.DipendenteResponse;
 import it.sabanet.dto.response.ProgettoResponse;
 import it.sabanet.model.entity.Dipendente;
@@ -10,18 +12,24 @@ import it.sabanet.exception.*;
 import java.util.List;
 
 public interface GestAppService {
-    DipendenteResponse aggiungiDipendente(DipendenteRequest request);
-    ProgettoResponse aggiungiProgetto(ProgettoRequest request);
-    void assegna(Dipendente d, Progetto p, Integer ore, String ruolo) throws AssegnazioneNonValidaException;
-    List<Dipendente> getDipendenti();
-    List<Progetto> getProgetti();
-    List<Dipendente> getDipendentiPerReparto(String reparto);
-    List<Progetto> getProgettiInCorso();
-    List<Dipendente> getDipendentiSenzaProgetti();
-    Integer getTotaleOrePer(Dipendente d);
-    Progetto getProgettoConPiuOre();
-    void stampaReport();
-    Dipendente getDipendenteById(String id);
-    Progetto getProgettobyId(String id);
 
+    void stampaReport();
+
+    //metodi service dipendente
+    DipendenteResponse aggiungiDipendente(DipendenteRequest request);
+    List<DipendenteResponse> getDipendenti();
+    List<DipendenteResponse> getDipendentiPerReparto(String reparto);
+    DipendenteResponse getDipendenteById(String id);
+    List<DipendenteResponse> getDipendentiSenzaProgetti();
+
+    //metodi service progetto
+    ProgettoResponse aggiungiProgetto(ProgettoRequest request);
+    List<ProgettoResponse> getProgetti();
+    List<ProgettoResponse> getProgettiInCorso();
+    ProgettoResponse getProgettobyId(String id);
+
+    //metodi service assegnazione
+    AssegnazioneResponse assegna(AssegnazioneRequest request) throws AssegnazioneNonValidaException;
+    Integer getTotaleOrePer(String dipendenteId);
+    ProgettoResponse getProgettoConPiuOre();
 }

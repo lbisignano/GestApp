@@ -1,12 +1,9 @@
 package it.sabanet.dto.response;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
-@Setter
 @Getter
+@AllArgsConstructor
 @Builder
 public class AssegnazioneResponse {
     private String id;

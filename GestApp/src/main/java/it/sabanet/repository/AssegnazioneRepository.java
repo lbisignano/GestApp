@@ -36,5 +36,9 @@ public interface AssegnazioneRepository extends JpaRepository<Assegnazione, Stri
             "WHERE p.stato = it.sabanet.model.StatoProgetto.IN_CORSO")
     List<Assegnazione> progettiInCorsoAssegnati();
 
+    //assegnazione esistente
+    Assegnazione findByDipendenteIdAndProgettoId(String dipendenteId, String progettoId);
+
+
 
 }

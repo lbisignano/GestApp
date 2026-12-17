@@ -18,7 +18,7 @@ import java.util.List;
 public interface ProgettoRepository extends JpaRepository<Progetto, String> {
     List<Progetto> findByStato(StatoProgetto stato);
 
-    @Query("SELECT p FROM Progetto p JOIN Assegnazione.dipendente GROUP BY p HAVING COUNT(*)>:N")
+    @Query("SELECT a.progetto FROM Assegnazione a GROUP BY a.progetto HAVING COUNT(*)>:N")
     List<Progetto> findProgettiConPiuDiNDipendenti(@Param("N") int n);
 
     //Usa specification per filtrare stato,range di date,numero dipendenti che sono combinabili tra di loro

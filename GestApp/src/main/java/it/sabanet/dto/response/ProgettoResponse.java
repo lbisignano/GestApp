@@ -1,10 +1,12 @@
 package it.sabanet.dto.response;
 
 import it.sabanet.model.StatoProgetto;
-import lombok.Builder;
+import lombok.*;
 
 import java.time.LocalDate;
 
+@Getter
+@AllArgsConstructor
 @Builder
 public class ProgettoResponse {
     private String id;

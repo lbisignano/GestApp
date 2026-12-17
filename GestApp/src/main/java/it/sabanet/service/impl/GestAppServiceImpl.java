@@ -1,7 +1,9 @@
 package it.sabanet.service.impl;
 
+import it.sabanet.dto.request.AssegnazioneRequest;
 import it.sabanet.dto.request.DipendenteRequest;
 import it.sabanet.dto.request.ProgettoRequest;
+import it.sabanet.dto.response.AssegnazioneResponse;
 import it.sabanet.dto.response.DipendenteResponse;
 import it.sabanet.dto.response.ProgettoResponse;
 import it.sabanet.model.StatoProgetto;
@@ -34,6 +36,7 @@ public class GestAppServiceImpl implements GestAppService {
         this.assegnazioneRepository = repoAss;
     }
 
+    //metodi service dipendente
     public DipendenteResponse aggiungiDipendente(DipendenteRequest request){
         Dipendente d = toDipendenteEntity(request);
 
@@ -42,7 +45,38 @@ public class GestAppServiceImpl implements GestAppService {
         return toDipendenteResponse(dipSalvato);
         }
 
+    public List<DipendenteResponse> getDipendenti(){
+        return dipendenteRepository.findAll().stream()
+                .map(this::toDipendenteResponse)
+                .collect(Collectors.toList());
+    }
 
+    public List<DipendenteResponse> getDipendentiPerReparto(String reparto){
+        if(reparto == null || reparto.isEmpty()){
+            throw new IllegalArgumentException("Il reparto non può essere vuoto.");
+        }
+        List<DipendenteResponse> dipendenteList = dipendenteRepository.findByReparto(reparto).stream().map(this::toDipendenteResponse).collect(Collectors.toList());
+        log.info("La ricerca di dipendenti del reparto {} ha prodotto {} risultati",reparto, dipendenteList.size());
+        return dipendenteList;
+    }
+
+    public DipendenteResponse getDipendenteById(String id){
+        if(id==null || id.isEmpty()){
+            throw new IllegalArgumentException("L'id del dipendente non può essere vuoto.");
+        }
+        Dipendente d = dipendenteRepository.findById(id).orElseThrow(()->new DipendenteNotFoundException("L'id non corrisponde a nessun dipendente"));
+        DipendenteResponse dip = toDipendenteResponse(d);
+        log.info("La ricerca ha individuato il dipendente con id {}", dip.getId());
+        return dip;
+    }
+
+    public List<DipendenteResponse> getDipendentiSenzaProgetti(){
+        List<DipendenteResponse> listDip = dipendenteRepository.findDipendentiSenzaAssegnazioni().stream().map(this::toDipendenteResponse).collect(Collectors.toList());
+        log.info("La ricerca di dipendenti senza progetti assegnati ha prodotto {} risultati.", listDip.size());
+        return listDip;
+    }
+
+    //metodi service progetto
     public ProgettoResponse aggiungiProgetto(ProgettoRequest request){
         Progetto p = toProgettoEntity(request);
 
@@ -51,107 +85,97 @@ public class GestAppServiceImpl implements GestAppService {
         return toProgettoResponse(proSalvato);
     }
 
-    public void assegna(Dipendente d, Progetto p, Integer ore, String ruolo) throws AssegnazioneNonValidaException {
-        if(d==null){
-            throw new IllegalArgumentException("Il dipendente non può essere nullo.");
-        }
 
-        if(p==null){
-            throw new IllegalArgumentException("Il progetto non può essere nullo.");
-        }
-
-        if(!dipendenteRepository.existsById(d.getId())){
-            throw new DipendenteNotFoundException("Dipendente non trovato.");
-        }
-
-        if(!progettoRepository.existsById(p.getId())){
-            throw new ProgettoNotFoundException("Progetto non trovato.");
-        }
-
-        if(p.getStato() == StatoProgetto.ANNULLATO || p.getStato() == StatoProgetto.COMPLETATO){
-            throw new AssegnazioneNonValidaException("Il progetto non è più in sviluppo.");
-        }
-
-        List<Assegnazione> assList = assegnazioneRepository.findAll().stream().filter(a-> a.getDipendente().equals(d)).collect(Collectors.toList());
-        if(assList.stream().noneMatch(a -> a.getProgetto().equals(p))){
-            if(ore == null){
-                log.warn("Non è stato inserito un numero di ore assegnate al dipendente.");
-                ore = 0;
-            } else if(ore < 0){
-                log.warn("Il numero di ore inserito è minore di 0.");
-                ore = 0;
-            }
-
-            if(ruolo == null || ruolo.isEmpty()){
-                log.warn("Non è stato inserito il ruolo del dipendente nel progetto.");
-            }
-
-            Assegnazione a = Assegnazione.builder()
-                    .dipendente(d)
-                    .progetto(p)
-                    .oreAllocate(ore)
-                    .ruoloNelProgetto(ruolo)
-                    .build();
-            assegnazioneRepository.save(a);
-            d.addAssegnazione(a);
-
-            log.info("Assegnato il progetto {} al dipendente {}", p.getId(), d.getId());
-        } else{
-            String id = assList.stream().filter(a -> a.getProgetto().equals(p)).findFirst().get().getId();
-            throw new AssegnazioneNonValidaException("Il dipendente è già assegnato al progetto, con id assegnazione",id);
-        }
+    public List<ProgettoResponse> getProgetti(){
+        return progettoRepository.findAll().stream()
+                .map(this::toProgettoResponse)
+                .collect(Collectors.toList());
     }
 
-
-    public List<Dipendente> getDipendenti(){
-        return dipendenteRepository.findAll();
-    }
-
-    public List<Progetto> getProgetti(){
-        return progettoRepository.findAll();
-    }
-
-    public List<Dipendente> getDipendentiPerReparto(String reparto){
-        if(reparto == null || reparto.isEmpty()){
-            throw new IllegalArgumentException("Il reparto non può essere vuoto.");
-        }
-        List<Dipendente> dipendenteList = dipendenteRepository.findByReparto(reparto);
-        log.info("La ricerca di dipendenti del reparto {} ha prodotto {} risultati",reparto, dipendenteList.size());
-        return dipendenteList;
-    }
-
-    public List<Progetto> getProgettiInCorso(){
-        List<Progetto> listPro = progettoRepository.findByStato(StatoProgetto.IN_CORSO);
+    public List<ProgettoResponse> getProgettiInCorso(){
+        List<ProgettoResponse> listPro = progettoRepository.findByStato(StatoProgetto.IN_CORSO).stream().map(this::toProgettoResponse).collect(Collectors.toList());
         log.info("La ricerca di progetti in corso ha prodotto {} risultati", listPro.size());
         return listPro;
     }
 
-    public List<Dipendente> getDipendentiSenzaProgetti(){
-        List<Dipendente> listDip = dipendenteRepository.findDipendentiSenzaAssegnazioni();
-        log.info("La ricerca di dipendenti senza progetti assegnati ha prodotto {} risultati.", listDip.size());
-        return listDip;
+    public ProgettoResponse getProgettobyId(String id){
+        if(id==null || id.isEmpty()){
+            throw new IllegalArgumentException("L'id del progetto non può essere vuoto.");
+        }
+        Progetto pro = progettoRepository.findById(id).orElseThrow(()->new ProgettoNotFoundException("L'id non corrisponde a nessun progetto."));
+        ProgettoResponse p = toProgettoResponse(pro);
+        log.info("La ricerca ha individuato il progetto con id {}",p.getId());
+        return p;
     }
 
-    public Integer getTotaleOrePer(Dipendente d){
-        if(d == null){
-            throw new IllegalArgumentException("Il dipendente non può essere nullo.");
+    //metodi service su assegnazione
+    public AssegnazioneResponse assegna(AssegnazioneRequest request) throws AssegnazioneNonValidaException {
+        if (request == null) {
+            throw new IllegalArgumentException("La richiesta di assegnazione non può essere nulla.");
         }
-        if(!dipendenteRepository.existsById(d.getId())){
-            throw new DipendenteNotFoundException("Dipendente non presente");
+
+        Dipendente d = dipendenteRepository.findById(request.getDipendenteId()).orElseThrow(()->new DipendenteNotFoundException("Il dipendente inserito non è stato trovato"));
+
+        Progetto p = progettoRepository.findById(request.getProgettoId()).orElseThrow(()->new ProgettoNotFoundException("Il progetto inserito non è stato trovato"));
+
+        if (p.getStato() == StatoProgetto.ANNULLATO || p.getStato() == StatoProgetto.COMPLETATO) {
+            throw new AssegnazioneNonValidaException("Il progetto non è più in sviluppo.");
         }
+
+        Assegnazione esistente = assegnazioneRepository.findByDipendenteIdAndProgettoId(d.getId(), p.getId());
+        if (esistente != null) {
+            throw new AssegnazioneNonValidaException("Il dipendente è già assegnato al progetto, con id assegnazione", esistente.getId());
+        }
+
+        Integer ore = request.getOreAllocate();
+        if (ore == null) {
+            log.warn("Non è stato inserito un numero di ore assegnate al dipendente.");
+            ore = 0;
+        } else if (ore < 0) {
+            log.warn("Il numero di ore inserito è minore di 0.");
+            ore = 0;
+        }
+
+        String ruolo = request.getRuoloNelProgetto();
+        if (ruolo == null || ruolo.isEmpty()) {
+            log.warn("Non è stato inserito il ruolo del dipendente nel progetto.");
+        }
+
+        Assegnazione a = Assegnazione.builder()
+                .dipendente(d)
+                .progetto(p)
+                .oreAllocate(ore)
+                .ruoloNelProgetto(ruolo)
+                .build();
+
+        Assegnazione salvata = assegnazioneRepository.save(a);
+        d.addAssegnazione(salvata);
+        p.addAssegnazione(salvata);
+
+        log.info("Assegnato il progetto {} al dipendente {}", p.getId(), d.getId());
+        return toAssegnazioneResponse(salvata);
+    }
+
+
+
+    public Integer getTotaleOrePer(String dipendenteId){
+        if(dipendenteId == null || dipendenteId.isEmpty()){
+            throw new IllegalArgumentException("L'id non è corretto.");
+        }
+        Dipendente d = dipendenteRepository.findById(dipendenteId).orElseThrow(()-> new DipendenteNotFoundException("L'id non corrisponde a nessun dipendente"));
         Integer totale = assegnazioneRepository.totaleOrePerDipendente(d);
         log.info("Numero di ore totale assegnate al dipendente {} : {}", d.getId(), totale);
         return totale;
     }
 
-    public Progetto getProgettoConPiuOre(){
+    public ProgettoResponse getProgettoConPiuOre(){
         Progetto pro = assegnazioneRepository.progettoConPiuOre();
         if(pro == null){
             log.info("Ricerca del progetto con più ore non ha prodotto risultati");
         } else{
             log.info("Progetto con più ore assegnate individuato: {}",pro.getId());
         }
-        return pro;
+        return toProgettoResponse(pro);
     }
 
     public void stampaReport(){
@@ -165,24 +189,6 @@ public class GestAppServiceImpl implements GestAppService {
                     );
 
                 });
-    }
-
-    public Dipendente getDipendenteById(String id){
-        if(id==null || id.isEmpty()){
-            throw new IllegalArgumentException("L'id del dipendente non può essere vuoto.");
-        }
-        Dipendente dip = dipendenteRepository.findById(id).orElseThrow(()->new DipendenteNotFoundException("L'id non corrisponde a nessun dipendente."));
-        log.info("La ricerca ha individuato il dipendente con id {}", dip.getId());
-        return dip;
-    }
-
-    public Progetto getProgettobyId(String id){
-        if(id==null || id.isEmpty()){
-            throw new IllegalArgumentException("L'id del progetto non può essere vuoto.");
-        }
-        Progetto pro = progettoRepository.findById(id).orElseThrow(()->new ProgettoNotFoundException("L'id non corrisponde a nessun progetto."));
-        log.info("La ricerca ha individuato il progetto con id {}",pro.getId());
-        return pro;
     }
 
     public Dipendente toDipendenteEntity(DipendenteRequest request) {
@@ -227,6 +233,16 @@ public class GestAppServiceImpl implements GestAppService {
                 .stato(p.getStato())
                 .dataInizio(p.getDataInizio())
                 .dataFine(p.getDataFine())
+                .build();
+    }
+
+    private AssegnazioneResponse toAssegnazioneResponse(Assegnazione a) {
+        return AssegnazioneResponse.builder()
+                .id(a.getId())
+                .dipendenteId(a.getDipendente().getId())
+                .progettoId(a.getProgetto().getId())
+                .oreAllocate(a.getOreAllocate())
+                .ruoloNelProgetto(a.getRuoloNelProgetto())
                 .build();
     }
 

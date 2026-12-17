@@ -37,6 +37,22 @@ public class Progetto {
 
     @Column(name="data_fine")
     private LocalDate dataFine;
+
+    @Enumerated(EnumType.STRING)
     private StatoProgetto stato;
+
+    //cascade indica quali operazioni vengono fatte su assegnazione in base a ciò che viene fatto su progetto
+    //orphanRemoval gestisce le entità orfane,con true indica che se su un progetto esistende viene rimossa
+    //un assegnazione allora quando viene salvato JPA fa una delete su assegnazioni
+    @OneToMany(mappedBy = "progetto", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    @ToString.Exclude
+    @Setter(AccessLevel.NONE)
+    private List<Assegnazione> assegnazioni = new ArrayList<>();
+
+    public void addAssegnazione(Assegnazione assegnazione) {
+        this.assegnazioni.add(assegnazione);
+        assegnazione.setProgetto(this);
+    }
 
 }
