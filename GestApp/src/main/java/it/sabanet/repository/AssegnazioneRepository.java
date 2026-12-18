@@ -15,6 +15,7 @@ public interface AssegnazioneRepository extends JpaRepository<Assegnazione, Stri
     Integer totaleOrePerDipendente(@Param("d") Dipendente d);
 
 
+    //progetto con più ore assegnate
     @Query(value = "SELECT p.* " +
             "FROM progetti p " +
             "JOIN assegnazioni a ON p.id = a.progetto_id " +
@@ -29,6 +30,7 @@ public interface AssegnazioneRepository extends JpaRepository<Assegnazione, Stri
     Progetto progettoConPiuOre();
 
 
+    //progetti in corso che sono stati assegnati
     @Query("SELECT a FROM Assegnazione a " +
             "JOIN FETCH a.progetto p " +
             "JOIN FETCH a.dipendente d " +

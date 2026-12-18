@@ -17,9 +17,11 @@ import it.sabanet.service.GestAppService;
 import it.sabanet.exception.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -44,7 +46,26 @@ public class GestAppServiceImpl implements GestAppService {
         Dipendente dipSalvato = dipendenteRepository.save(d);
         log.info("Aggiunto dipendente con id {}",dipSalvato.getId());
         return toDipendenteResponse(dipSalvato);
-        }
+    }
+
+    @Transactional
+    public DipendenteResponse aggiornaDipendente(String id, DipendenteRequest request){
+        String nome = request.getNome();
+        String cognome = request.getCognome();
+        String email = request.getEmail();
+        String reparto = request.getReparto();
+        String ruolo = request.getRuolo();
+        dipendenteRepository.aggiornaDipendente(nome, cognome, email, reparto, ruolo, id);
+        return toDipendenteResponse(dipendenteRepository.findById(id).orElseThrow(()-> new DipendenteNotFoundException("Il dipendente non esiste")));
+    }
+
+    @Override
+    public void cancellaDipendente(String id) {
+        Dipendente d = dipendenteRepository.findById(id).orElseThrow(()-> new DipendenteNotFoundException("Dipendente non trovato"));
+
+        dipendenteRepository.delete(d);
+    }
+
 
     public List<DipendenteResponse> getDipendenti(){
         return dipendenteRepository.findAll().stream()
@@ -77,6 +98,15 @@ public class GestAppServiceImpl implements GestAppService {
         return listDip;
     }
 
+    public List<DipendenteResponse> getDipendentiDiProgetto(String id){
+        if(!progettoRepository.existsById(id)){
+            throw new ProgettoNotFoundException("Progetto non trovato");
+        }
+
+        List<Dipendente> dipendenti = dipendenteRepository.findByProgettoId(id);
+        return dipendenti.stream().map(this::toDipendenteResponse).collect(Collectors.toList());
+    }
+
     //metodi service progetto
     public ProgettoResponse aggiungiProgetto(ProgettoRequest request){
         Progetto p = toProgettoEntity(request);
@@ -84,6 +114,30 @@ public class GestAppServiceImpl implements GestAppService {
         Progetto proSalvato = progettoRepository.save(p);
         log.info("Aggiunto progetto con id {}",p.getId());
         return toProgettoResponse(proSalvato);
+    }
+
+    public void eliminaProgetto(String id){
+        Progetto p = progettoRepository.findById(id).orElseThrow(()-> new ProgettoNotFoundException("Progetto non trovato"));
+
+        progettoRepository.delete(p);
+    }
+
+    @Transactional
+    public ProgettoResponse aggiornaProgetto(String id, ProgettoRequest request){
+        progettoRepository.aggiornaProgetto(request.getNome(), request.getDescrizione(), request.getDataInizio(),
+                request.getDataFine(), request.getStato(), id);
+
+        return toProgettoResponse(progettoRepository.findById(id).orElseThrow(()-> new ProgettoNotFoundException("Il progetto non esiste")));
+    }
+
+    @Transactional
+    public ProgettoResponse aggiornaStatoProgetto(String id, ProgettoRequest request){
+        if(progettoRepository.existsById(id)){
+            throw new ProgettoNotFoundException("Il progetto non esiste");
+        }
+        progettoRepository.aggiornaStato(request.getStato(), id);
+
+        return toProgettoResponse(progettoRepository.findById(id).get());
     }
 
 
@@ -108,6 +162,27 @@ public class GestAppServiceImpl implements GestAppService {
         log.info("La ricerca ha individuato il progetto con id {}",p.getId());
         return p;
     }
+
+
+    public List<ProgettoResponse> getProgettiConFiltro(StatoProgetto stato, LocalDate dtInizio, LocalDate dtFine, Integer minDipendenti){
+        Specification<Progetto> spec = ProgettoRepository.ProgettoSpecification(stato, dtInizio, dtFine, minDipendenti);
+
+        List<Progetto> progetti = progettoRepository.findAll(spec);
+
+        return progetti.stream().map(this::toProgettoResponse).collect(Collectors.toList());
+    }
+
+
+    public List<ProgettoResponse> getProgettiDiDipendente(String id){
+        if(!dipendenteRepository.existsById(id)){
+            throw new ProgettoNotFoundException("Dipendenrw non trovato");
+        }
+
+        List<Progetto> progetti = progettoRepository.findByDipendenteId(id);
+        return progetti.stream().map(this::toProgettoResponse).collect(Collectors.toList());
+    }
+
+
 
     //metodi service su assegnazione
     @Transactional
@@ -160,6 +235,11 @@ public class GestAppServiceImpl implements GestAppService {
 
         log.info("Assegnato il progetto {} al dipendente {}", p.getId(), d.getId());
         return toAssegnazioneResponse(salvata);
+    }
+
+    public void eliminaAssegnazione(String id) throws AssegnazioneNonValidaException {
+        Assegnazione a = assegnazioneRepository.findById(id).orElseThrow(()-> new AssegnazioneNonValidaException("Assegnazione non trovata"));
+        assegnazioneRepository.delete(a);
     }
 
 

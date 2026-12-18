@@ -44,7 +44,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AssegnazioneNonValidaException.class)
-    public ResponseEntity<ApiError> assegnazioneNonValida(ProgettoNotFoundException ex) {
+    public ResponseEntity<ApiError> assegnazioneNonValida(AssegnazioneNonValidaException ex) {
 
         ApiError error = new ApiError(
                 Instant.now(),

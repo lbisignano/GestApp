@@ -2,9 +2,12 @@ package it.sabanet.repository;
 
 import it.sabanet.model.StatoProgetto;
 import it.sabanet.model.entity.Assegnazione;
+import it.sabanet.model.entity.Dipendente;
 import it.sabanet.model.entity.Progetto;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -15,7 +18,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Repository
-public interface ProgettoRepository extends JpaRepository<Progetto, String> {
+public interface ProgettoRepository extends JpaRepository<Progetto, String>, JpaSpecificationExecutor<Progetto> {
     List<Progetto> findByStato(StatoProgetto stato);
 
     @Query("SELECT a.progetto FROM Assegnazione a GROUP BY a.progetto HAVING COUNT(*)>:N")
@@ -69,7 +72,29 @@ public interface ProgettoRepository extends JpaRepository<Progetto, String> {
                 .and(numMinDipendenti(minDipendenti));
     }
 
+    //aggiornamento generale del progetto
+    @Modifying(clearAutomatically = true)
+    @Query(value="UPDATE Progetto pro SET pro.nome = COALESCE(:nome, pro.nome), pro.descrizione = COALESCE(:descrizione, pro.descrizione)," +
+            "pro.dataInizio = CASE WHEN :dataInizio IS NULL THEN pro.dataInizio ELSE :dataInizio END, " +
+            "pro.dataFine = CASE WHEN :dataFine IS NULL THEN pro.dataFine ELSE :dataFine END, " +
+            "pro.stato = CASE WHEN :stato IS NULL THEN pro.stato ELSE :stato END "+
+            "WHERE pro.id =  :id")
+    void aggiornaProgetto(@Param("nome") String nome, @Param("descrizione") String descrizione,
+                            @Param("dataInizio") LocalDate dataInizio, @Param("dataFine") LocalDate dataFine,
+                            @Param("stato") StatoProgetto stato, @Param("id") String id);
 
+    //aggiornamento del solo stato
+    @Modifying(clearAutomatically = true)
+    @Query(value="UPDATE Progetto pro SET pro.stato = CASE WHEN :stato IS NULL THEN pro.stato ELSE :stato END "+
+            "WHERE pro.id =  :id")
+    void aggiornaStato(@Param("stato") StatoProgetto stato, @Param("id") String id);
+
+    //progetti di un dipendente
+    @Query(value = "SELECT p.* FROM progetti p " +
+            "INNER JOIN assegnazioni a ON p.id = a.progetto_id " +
+            "WHERE a.dipendente_id = :dipendenteId",
+            nativeQuery = true)
+    List<Progetto> findByDipendenteId(@Param("dipendenteId") String id);
 
 
 
