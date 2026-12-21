@@ -1,0 +1,7 @@
+$kind: http-request
+description: ""
+url: "{{UrlDipendenti}}?reparto="
+method: GET
+queryParams:
+  reparto: ""
+order: 5000

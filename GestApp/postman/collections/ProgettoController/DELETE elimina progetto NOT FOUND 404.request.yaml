@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: "{{UrlProgetti}}/753de50d-788d-40b9-bce2-6d8dfec8a5d7"
+method: DELETE
+order: 12000

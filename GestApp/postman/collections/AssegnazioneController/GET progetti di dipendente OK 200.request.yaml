@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: "{{UrlDipendenti}}/d52006ce-1236-4cd4-9eac-91df77e8a741/progetti"
+method: GET
+order: 5000

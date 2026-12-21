@@ -1,0 +1,8 @@
+$kind: http-request
+description: ""
+url: "{{UrlProgetti}}/2953b8c6-4f80-4b3c-ab4f-ba9a274e6c7e/stato"
+method: PATCH
+body:
+  type: json
+  content: "{\r\n    \"stato\":\"IN_CORSO\"\r\n}"
+order: 10000

@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: "{{UrlDipendenti}}/618745ca-db70-4622-ab29-8f74517c486b"
+method: DELETE
+order: 12000

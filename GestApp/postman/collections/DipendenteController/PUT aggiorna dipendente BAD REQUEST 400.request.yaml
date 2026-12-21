@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: "{{UrlDipendenti}}/1a96cb7c-34a3-4871-8577-011c2c56d2fa"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\":\"ceo.sabanet.it\",\r
+
+    \    \"ruolo\":\"s\"\r
+
+    }"
+order: 9000

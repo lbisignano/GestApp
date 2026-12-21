@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: "{{UrlProgetti}}"
+method: GET
+order: 1000
