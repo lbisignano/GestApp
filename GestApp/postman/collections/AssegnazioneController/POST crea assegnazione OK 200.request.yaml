@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: "{{UrlAssegnazioni}}"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"dipendenteId\":\"d52006ce-1236-4cd4-9eac-91df77e8a741\",\r
+
+    \    \"progettoId\":\"8adf78a0-338d-4e84-889f-77c46a72d466\",\r
+
+    \    \"oreAllocate\": 148,\r
+
+    \    \"ruoloNelProgetto\": \"sviluppatore\"\r
+
+    }"
+order: 1000

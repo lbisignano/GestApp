@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: "{{UrlProgetti}}/8adf78a0-338d-4e84-889f-77c46a72d466"
+method: GET
+order: 2000

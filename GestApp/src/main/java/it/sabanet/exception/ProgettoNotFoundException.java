@@ -1,4 +1,4 @@
-package it.sabanet;
+package it.sabanet.exception;
 
 /*
 L'eccezione è unchecked perché si verifica quando il progetto indicato non è presente nella lista progetti.

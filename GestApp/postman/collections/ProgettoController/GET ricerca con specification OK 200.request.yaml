@@ -1,0 +1,8 @@
+$kind: http-request
+description: ""
+url: "{{UrlProgetti}}/cerca?stato=IN_CORSO&dtInizio=2026-11-10"
+method: GET
+queryParams:
+  stato: IN_CORSO
+  dtInizio: 2026-11-10
+order: 6000

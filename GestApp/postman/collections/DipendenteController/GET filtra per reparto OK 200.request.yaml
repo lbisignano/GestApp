@@ -1,0 +1,10 @@
+$kind: http-request
+description: ""
+url: "{{UrlDipendenti}}?reparto=sviluppo"
+method: GET
+queryParams:
+  - key: reparto
+    value: sviluppo
+    disabled: false
+    description: ""
+order: 4000

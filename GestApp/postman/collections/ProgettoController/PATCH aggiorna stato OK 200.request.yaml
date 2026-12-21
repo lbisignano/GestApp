@@ -1,0 +1,12 @@
+$kind: http-request
+description: ""
+url: "{{UrlProgetti}}/7270560d-fcd4-465a-84e2-8f1e727046b3/stato"
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"stato\":\"COMPLETATO\"\r
+
+    }"
+order: 9000

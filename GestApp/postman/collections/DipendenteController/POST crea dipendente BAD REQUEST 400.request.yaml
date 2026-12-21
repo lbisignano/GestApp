@@ -1,0 +1,20 @@
+$kind: http-request
+description: ""
+url: "{{UrlDipendenti}}"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \        \"nome\": \"Leonardo\",\r
+
+    \        \"cognome\": \"B\",\r
+
+    \        \"email\": \"l.bisignano.it\",\r
+
+    \        \"reparto\": \"sviluppo\",\r
+
+    \        \"ruolo\": \"stagista\"\r
+
+    }"
+order: 7000

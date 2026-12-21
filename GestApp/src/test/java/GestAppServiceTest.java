@@ -1,4 +1,10 @@
 import it.sabanet.*;
+import it.sabanet.exception.AssegnazioneNonValidaException;
+import it.sabanet.exception.ProgettoNotFoundException;
+import it.sabanet.exception.DipendenteNotFoundException;
+import it.sabanet.model.entity.Assegnazione;
+import it.sabanet.model.entity.Dipendente;
+import it.sabanet.model.entity.Progetto;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,7 +20,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import static it.sabanet.StatoProgetto.*;
+import static it.sabanet.model.StatoProgetto.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
