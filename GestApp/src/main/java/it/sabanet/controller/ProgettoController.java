@@ -11,7 +11,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.xml.ws.Response;
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -30,7 +32,10 @@ public class ProgettoController {
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
-    public ProgettoResponse getProgettoPerId(@PathVariable("id") String id){
+    public ProgettoResponse getProgettoPerId(@PathVariable("id")
+                                                 @NotBlank(message = "Il reparto è obbligatorio")
+                                                 @Size(min = 2, max = 50, message = "Il reparto deve essere compreso tra 2 e 50 caratteri")
+                                                 String id){
         return service.getProgettobyId(id);
     }
 
@@ -45,31 +50,45 @@ public class ProgettoController {
     }
 
     @RequestMapping(value = "", method = RequestMethod.POST)
-    public ResponseEntity<ProgettoResponse> aggiungiProgetto(@RequestBody ProgettoRequest request){
+    public ResponseEntity<ProgettoResponse> aggiungiProgetto(@Valid @RequestBody ProgettoRequest request){
         ProgettoResponse nuovoProgetto = service.aggiungiProgetto(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuovoProgetto);
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.PUT)
-    public ResponseEntity<ProgettoResponse> aggiornaProgetto(@PathVariable("id") String id, @RequestBody ProgettoRequest request){
+    public ResponseEntity<ProgettoResponse> aggiornaProgetto(@PathVariable("id")
+                                                                 @NotBlank(message = "Il reparto è obbligatorio")
+                                                                 @Size(min = 2, max = 50, message = "Il reparto deve essere compreso tra 2 e 50 caratteri")
+                                                                 String id,
+                                                             @Valid @RequestBody ProgettoRequest request){
         ProgettoResponse progettoAggiornato = service.aggiornaProgetto(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(progettoAggiornato);
     }
 
     @RequestMapping(value = "/{id}/stato", method = RequestMethod.PATCH)
-    public ResponseEntity<ProgettoResponse> aggiornaStato(@PathVariable("id") String id, @RequestBody ProgettoRequest request){
+    public ResponseEntity<ProgettoResponse> aggiornaStato(@PathVariable("id")
+                                                              @NotBlank(message = "Il reparto è obbligatorio")
+                                                              @Size(min = 2, max = 50, message = "Il reparto deve essere compreso tra 2 e 50 caratteri")
+                                                              String id,
+                                                          @Valid @RequestBody ProgettoRequest request){
         ProgettoResponse progettoAggiornato = service.aggiornaStatoProgetto(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(progettoAggiornato);
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-    public ResponseEntity<Void> eliminaProgetto(@PathVariable("id") String id){
+    public ResponseEntity<Void> eliminaProgetto(@PathVariable("id")
+                                                    @NotBlank(message = "Il reparto è obbligatorio")
+                                                    @Size(min = 2, max = 50, message = "Il reparto deve essere compreso tra 2 e 50 caratteri")
+                                                    String id){
         service.eliminaProgetto(id);
         return ResponseEntity.noContent().build();
     }
 
     @RequestMapping(value = "/{id}/dipendenti", method = RequestMethod.GET)
-    public List<DipendenteResponse> getDipendentiDiProgetto(@PathVariable("id") String id){
+    public List<DipendenteResponse> getDipendentiDiProgetto(@PathVariable("id")
+                                                                @NotBlank(message = "Il reparto è obbligatorio")
+                                                                @Size(min = 2, max = 50, message = "Il reparto deve essere compreso tra 2 e 50 caratteri")
+                                                                String id){
         return service.getDipendentiDiProgetto(id);
     }
 

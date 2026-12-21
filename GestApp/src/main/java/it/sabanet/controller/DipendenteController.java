@@ -6,12 +6,17 @@ import it.sabanet.dto.response.ProgettoResponse;
 import it.sabanet.service.impl.GestAppServiceImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/dipendenti")
+@Validated
 public class DipendenteController {
     private final GestAppServiceImpl service;
 
@@ -25,36 +30,51 @@ public class DipendenteController {
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
-    public DipendenteResponse getDipendentiPerId(@PathVariable("id")String id){
+    public DipendenteResponse getDipendentiPerId(@PathVariable
+                                                     @Size(min=36, max=36, message = "L'id deve essere di 36 caratteri")
+                                                     @NotBlank(message = "L'id è obbligatorio")
+                                                     String id){
         return service.getDipendenteById(id);
     }
 
     @RequestMapping(params = "reparto")
-    public List<DipendenteResponse> getDipendentiPerReparto(@RequestParam String reparto){
+    public List<DipendenteResponse> getDipendentiPerReparto(@NotBlank(message = "Il reparto è obbligatorio")
+                                                                @Size(min = 2, max = 50, message = "Il reparto deve essere compreso tra 2 e 50 caratteri")
+                                                                String reparto){
         return service.getDipendentiPerReparto(reparto);
     }
 
     @RequestMapping(value = "", method = RequestMethod.POST)
-    public ResponseEntity<DipendenteResponse> aggiungiDipendente(@RequestBody DipendenteRequest request){
+    public ResponseEntity<DipendenteResponse> aggiungiDipendente(@Valid @RequestBody DipendenteRequest request){
         DipendenteResponse nuovoDipendente = service.aggiungiDipendente(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(nuovoDipendente);
     }
 
 
     @RequestMapping(value = "/{id}", method = RequestMethod.PUT)
-    public ResponseEntity<DipendenteResponse> aggiornaDipendente(@PathVariable("id") String id, @RequestBody DipendenteRequest request){
+    public ResponseEntity<DipendenteResponse> aggiornaDipendente(@PathVariable("id")
+                                                                     @Size(min=36, max=36, message = "L'id deve essere di 36 caratteri")
+                                                                     @NotBlank(message = "L'id è obbligatorio")
+                                                                     String id,
+                                                                 @Valid @RequestBody DipendenteRequest request){
         DipendenteResponse dipendenteAggiornato = service.aggiornaDipendente(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(dipendenteAggiornato);
     }
 
     @RequestMapping(value="/{id}", method = RequestMethod.DELETE)
-    public ResponseEntity<Void> eliminaDipendente(@PathVariable("id") String id){
+    public ResponseEntity<Void> eliminaDipendente(@PathVariable("id")
+                                                      @Size(min=36, max=36, message = "L'id deve essere di 36 caratteri")
+                                                      @NotBlank(message = "L'id è obbligatorio")
+                                                      String id){
         service.cancellaDipendente(id);
         return ResponseEntity.noContent().build();
     }
 
     @RequestMapping(value = "/{id}/progetti", method = RequestMethod.GET)
-    public List<ProgettoResponse> getProgettiDiDipendente(@PathVariable("id") String id){
+    public List<ProgettoResponse> getProgettiDiDipendente(@PathVariable("id")
+                                                              @Size(min=36, max=36, message = "L'id deve essere di 36 caratteri")
+                                                              @NotBlank(message = "L'id è obbligatorio")
+                                                              String id){
         return service.getProgettiDiDipendente(id);
     }
 

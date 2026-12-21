@@ -132,7 +132,7 @@ public class GestAppServiceImpl implements GestAppService {
 
     @Transactional
     public ProgettoResponse aggiornaStatoProgetto(String id, ProgettoRequest request){
-        if(progettoRepository.existsById(id)){
+        if(!progettoRepository.existsById(id)){
             throw new ProgettoNotFoundException("Il progetto non esiste");
         }
         progettoRepository.aggiornaStato(request.getStato(), id);
@@ -175,7 +175,7 @@ public class GestAppServiceImpl implements GestAppService {
 
     public List<ProgettoResponse> getProgettiDiDipendente(String id){
         if(!dipendenteRepository.existsById(id)){
-            throw new ProgettoNotFoundException("Dipendenrw non trovato");
+            throw new ProgettoNotFoundException("Dipendente non trovato");
         }
 
         List<Progetto> progetti = progettoRepository.findByDipendenteId(id);

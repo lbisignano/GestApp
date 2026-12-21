@@ -3,12 +3,16 @@ package it.sabanet.exception.handler;
 import it.sabanet.exception.AssegnazioneNonValidaException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import it.sabanet.exception.DipendenteNotFoundException;
 import it.sabanet.exception.ProgettoNotFoundException;
 
 import java.time.Instant;
+import java.util.*;
+
 //fonte teoria https://www.coddykit.com/it/courses/spring_boot/global-exception-handl@Reing-with-controlleradvice-9296892
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -65,6 +69,18 @@ public class GlobalExceptionHandler {
                 ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Set<String>> argomentiNonValidi(MethodArgumentNotValidException ex) {
+
+        Set<String> campi = new HashSet<>();
+        ex.getBindingResult().getAllErrors().forEach((errore) -> {
+            String campo = ((FieldError) errore).getField();
+            campi.add(campo);
+        });
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(campi);
     }
 
 }
