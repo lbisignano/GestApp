@@ -74,18 +74,12 @@ public class GestAppServiceImpl implements GestAppService {
     }
 
     public List<DipendenteResponse> getDipendentiPerReparto(String reparto){
-        if(reparto == null || reparto.isEmpty()){
-            throw new IllegalArgumentException("Il reparto non può essere vuoto.");
-        }
         List<DipendenteResponse> dipendenteList = dipendenteRepository.findByReparto(reparto).stream().map(this::toDipendenteResponse).collect(Collectors.toList());
         log.info("La ricerca di dipendenti del reparto {} ha prodotto {} risultati",reparto, dipendenteList.size());
         return dipendenteList;
     }
 
     public DipendenteResponse getDipendenteById(String id){
-        if(id==null || id.isEmpty()){
-            throw new IllegalArgumentException("L'id del dipendente non può essere vuoto.");
-        }
         Dipendente d = dipendenteRepository.findById(id).orElseThrow(()->new DipendenteNotFoundException("L'id non corrisponde a nessun dipendente"));
         DipendenteResponse dip = toDipendenteResponse(d);
         log.info("La ricerca ha individuato il dipendente con id {}", dip.getId());
@@ -154,9 +148,6 @@ public class GestAppServiceImpl implements GestAppService {
     }
 
     public ProgettoResponse getProgettobyId(String id){
-        if(id==null || id.isEmpty()){
-            throw new IllegalArgumentException("L'id del progetto non può essere vuoto.");
-        }
         Progetto pro = progettoRepository.findById(id).orElseThrow(()->new ProgettoNotFoundException("L'id non corrisponde a nessun progetto."));
         ProgettoResponse p = toProgettoResponse(pro);
         log.info("La ricerca ha individuato il progetto con id {}",p.getId());
@@ -212,9 +203,6 @@ public class GestAppServiceImpl implements GestAppService {
         if (ore == null) {
             log.warn("Non è stato inserito un numero di ore assegnate al dipendente.");
             ore = 0;
-        } else if (ore < 0) {
-            log.warn("Il numero di ore inserito è minore di 0.");
-            ore = 0;
         }
 
         String ruolo = request.getRuoloNelProgetto();
@@ -248,9 +236,6 @@ public class GestAppServiceImpl implements GestAppService {
     Il metodo fa 2 chiamate al db. Se l'id inserito non viene trovato allora hibernate non prosegue.
      */
     public Integer getTotaleOrePer(String dipendenteId){
-        if(dipendenteId == null || dipendenteId.isEmpty()){
-            throw new IllegalArgumentException("L'id non è corretto.");
-        }
         Dipendente d = dipendenteRepository.findById(dipendenteId).orElseThrow(()-> new DipendenteNotFoundException("L'id non corrisponde a nessun dipendente"));
         Integer totale = assegnazioneRepository.totaleOrePerDipendente(d);
         log.info("Numero di ore totale assegnate al dipendente {} : {}", d.getId(), totale);
