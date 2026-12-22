@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
+import java.io.IOException;
 
 @RestController
 @RequestMapping(value = "/api/assegnazioni")
@@ -32,6 +33,12 @@ public class AssegnazioneController {
                                                         String id) throws AssegnazioneNonValidaException {
         service.eliminaAssegnazione(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @RequestMapping(value="/stampa", method = RequestMethod.GET, params = "strategia")
+    public ResponseEntity<Void> stampaReport(@NotBlank String strategia) throws IOException {
+        service.stampaReport(strategia);
+        return null;
     }
 
 }

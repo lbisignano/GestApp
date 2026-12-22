@@ -30,12 +30,14 @@ public interface AssegnazioneRepository extends JpaRepository<Assegnazione, Stri
     Progetto progettoConPiuOre();
 
 
-    //progetti in corso che sono stati assegnati
-    @Query("SELECT a FROM Assegnazione a " +
-            "JOIN FETCH a.progetto p " +
-            "JOIN FETCH a.dipendente d " +
-            "WHERE p.stato = it.sabanet.model.StatoProgetto.IN_CORSO")
-    List<Assegnazione> progettiInCorsoAssegnati();
+    @Query(value = "SELECT p\n" +
+            "FROM Progetto p\n" +
+            "WHERE p.stato=it.sabanet.model.StatoProgetto.IN_CORSO AND EXISTS(\n" +
+            "\tSELECT 1\n" +
+            "\tFROM Assegnazione a\n" +
+            "\tWHERE a.progetto=p\n" +
+            ")")
+    List<Progetto> progettiInCorsoAssegnati();
 
     //assegnazione esistente
     Assegnazione findByDipendenteIdAndProgettoId(String dipendenteId, String progettoId);
