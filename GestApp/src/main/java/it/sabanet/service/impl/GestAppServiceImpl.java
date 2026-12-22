@@ -15,14 +15,17 @@ import it.sabanet.repository.DipendenteRepository;
 import it.sabanet.repository.ProgettoRepository;
 import it.sabanet.service.GestAppService;
 import it.sabanet.exception.*;
+import it.sabanet.service.strategy.ReportStrategy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,13 +33,14 @@ public class GestAppServiceImpl implements GestAppService {
     private final DipendenteRepository dipendenteRepository;
     private final ProgettoRepository progettoRepository;
     private final AssegnazioneRepository assegnazioneRepository;
-
     private static final Logger log = LoggerFactory.getLogger(GestAppService.class);
+    private final Map<String,ReportStrategy> strategy;
 
-    public GestAppServiceImpl(DipendenteRepository repoDip, ProgettoRepository repoPro, AssegnazioneRepository repoAss){
+    public GestAppServiceImpl(DipendenteRepository repoDip, ProgettoRepository repoPro, AssegnazioneRepository repoAss, Map<String,ReportStrategy> repoStr){
         this.dipendenteRepository = repoDip;
         this.progettoRepository = repoPro;
         this.assegnazioneRepository = repoAss;
+        this.strategy = repoStr;
     }
 
     //metodi service dipendente
@@ -252,17 +256,12 @@ public class GestAppServiceImpl implements GestAppService {
         return toProgettoResponse(pro);
     }
 
-    public void stampaReport(){
-        assegnazioneRepository.progettiInCorsoAssegnati().stream()
-                .collect(Collectors.groupingBy(Assegnazione::getProgetto))
-                .forEach((progetto, assegnazioni) ->{
-                    System.out.println("Nome progetto: "+progetto.getNome()+ ", data inizio: "+progetto.getDataInizio());
-
-                    assegnazioni.forEach( a ->
-                            System.out.println("Nome: "+a.getDipendente().getNome()+", Cognome: "+a.getDipendente().getCognome()+", Reparto: "+a.getDipendente().getReparto()+", Ruolo: "+a.getDipendente().getRuolo()+", Ore assegnate: "+a.getOreAllocate())
-                    );
-
-                });
+    @Transactional
+    public void stampaReport(String tipo) throws IOException {
+        List<Progetto> progetti = assegnazioneRepository.progettiInCorsoAssegnati();
+        ReportStrategy str = strategy.get(tipo.toLowerCase());
+        System.out.println(str.getClass());
+        str.genera(progetti);
     }
 
     public Dipendente toDipendenteEntity(DipendenteRequest request) {

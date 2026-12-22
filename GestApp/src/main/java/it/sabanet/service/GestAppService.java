@@ -11,12 +11,13 @@ import it.sabanet.model.entity.Dipendente;
 import it.sabanet.model.entity.Progetto;
 import it.sabanet.exception.*;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
 public interface GestAppService {
 
-    void stampaReport();
+    void stampaReport(String tipo) throws IOException;
 
     //metodi service dipendente
     DipendenteResponse aggiungiDipendente(DipendenteRequest request);

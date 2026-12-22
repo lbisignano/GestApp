@@ -31,9 +31,12 @@ public interface DipendenteRepository extends JpaRepository<Dipendente, String> 
                                   @Param("ruolo") String ruolo, @Param("id") String id);
 
 
-    //progetti di un dipendente
+    //dipendenti di progetto
     @Query(value = "SELECT a.dipendente FROM Assegnazione a WHERE a.progetto.id=:id")
     List<Dipendente> findDipendentiDiProgetto(@Param("id")String id);
 
+    @Query(value = "SELECT a.oreAllocate FROM Assegnazione a WHERE a.dipendente.id=:dipendenteId AND a.progetto.id =:progettoId")
+    Integer findOreAllocateByDipendenteId(@Param("dipendenteId")String dipendenteId,
+                                          @Param("progettoId")String progettoId);
 
 }
