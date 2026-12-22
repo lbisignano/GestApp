@@ -3,6 +3,7 @@ package it.sabanet.controller;
 import it.sabanet.dto.request.DipendenteRequest;
 import it.sabanet.dto.response.DipendenteResponse;
 import it.sabanet.dto.response.ProgettoResponse;
+import it.sabanet.dto.request.adapter.DipendenteAdapter;
 import it.sabanet.service.impl.GestAppServiceImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -19,9 +21,11 @@ import java.util.List;
 @Validated
 public class DipendenteController {
     private final GestAppServiceImpl service;
+    private final DipendenteAdapter dipendenteAdapter;
 
-    public DipendenteController(GestAppServiceImpl ser){
-        service = ser;
+    public DipendenteController(GestAppServiceImpl ser, DipendenteAdapter adp){
+        this.service = ser;
+        this.dipendenteAdapter = adp;
     }
 
     @RequestMapping(value = "", method = RequestMethod.GET)
@@ -76,6 +80,12 @@ public class DipendenteController {
                                                               @NotBlank(message = "L'id è obbligatorio")
                                                               String id){
         return service.getProgettiDiDipendente(id);
+    }
+
+    @RequestMapping(value="/csv", method = RequestMethod.POST)
+    public ResponseEntity<DipendenteResponse> creaDipendenteCSV(@RequestBody String csv) throws IOException {
+        DipendenteResponse response = service.aggiungiDipendente(dipendenteAdapter.toDipendenteRequest(csv));
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 
