@@ -1,0 +1,20 @@
+$kind: collection
+auth:
+  - id: 1a9f6fc7-cbd3-4b9e-b11a-ab820c11ee67
+    type: basic
+    name: ADMIN
+    credentials:
+      username: admin
+      password: admin
+  - id: 15f50560-d8ca-4c21-8d70-78d41a782e8b
+    type: basic
+    name: MANAGER
+    credentials:
+      username: manager
+      password: manager
+  - id: c68c88c7-b0cc-4d16-aac9-0d590a9dacb2
+    type: basic
+    name: BASE
+    credentials:
+      username: l.bisignano
+      password: base
